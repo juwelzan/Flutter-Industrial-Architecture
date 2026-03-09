@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flutter Industrial Folder Structure</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #1e1e2e;
+  --bg2:       #181825;
+  --bg3:       #13131f;
+  --surface:   #252537;
+  --surface2:  #2a2a3e;
+  --surface3:  #313148;
+  --border:    #383854;
+  --border2:   #2e2e45;
+
+  --text:      #cdd6f4;
+  --text2:     #bac2de;
+  --text3:     #7f849c;
+  --text4:     #4c4f69;
+
+  /* Catppuccin Mocha palette */
+  --blue:      #89b4fa;
+  --lavender:  #b4befe;
+  --sapphire:  #74c7ec;
+  --sky:       #89dceb;
+  --teal:      #94e2d5;
+  --green:     #a6e3a1;
+  --yellow:    #f9e2af;
+  --peach:     #fab387;
+  --maroon:    #eba0ac;
+  --red:       #f38ba8;
+  --pink:      #f5c2e7;
+  --mauve:     #cba6f7;
+  --flamingo:  #f2cdcd;
+
+  --blue-dim:     rgba(137,180,250,0.08);
+  --mauve-dim:    rgba(203,166,247,0.08);
+  --green-dim:    rgba(166,227,161,0.08);
+  --yellow-dim:   rgba(249,226,175,0.08);
+  --peach-dim:    rgba(250,179,135,0.08);
+  --teal-dim:     rgba(148,226,213,0.08);
+  --red-dim:      rgba(243,139,168,0.08);
+  --pink-dim:     rgba(245,194,231,0.08);
+  --sapphire-dim: rgba(116,199,236,0.08);
+
+  --blue-border:     rgba(137,180,250,0.2);
+  --mauve-border:    rgba(203,166,247,0.2);
+  --green-border:    rgba(166,227,161,0.2);
+  --yellow-border:   rgba(249,226,175,0.2);
+  --peach-border:    rgba(250,179,135,0.2);
+  --teal-border:     rgba(148,226,213,0.2);
+  --red-border:      rgba(243,139,168,0.2);
+
+  --mono:  'JetBrains Mono', monospace;
+  --sans:  'Outfit', sans-serif;
+  --bn:    'Noto Sans Bengali', 'Outfit', sans-serif;
+  --r:     12px;
+  --rsm:   8px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  background: var(--bg3);
+  color: var(--text);
+  font-family: var(--bn);
+  min-height: 100vh;
+  line-height: 1;
+}
+
+/* ══ LAYOUT ══ */
+.layout {
+  display: grid;
+  grid-template-columns: 268px 1fr;
+  min-height: 100vh;
+}
+
+/* ══ SIDEBAR ══ */
+.sidebar {
+  background: var(--bg2);
+  border-right: 1px solid var(--border2);
+  padding: 0 0 80px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar::-webkit-scrollbar { width: 3px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+/* Sidebar top brand */
+.sidebar-brand {
+  padding: 28px 20px 24px;
+  border-bottom: 1px solid var(--border2);
+  flex-shrink: 0;
+}
+
+.brand-logo {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 14px;
+}
+
+.logo-box {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, #89b4fa, #cba6f7);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(137,180,250,0.3);
+}
+.logo-box svg { width: 22px; height: 22px; }
+
+.brand-name {
+  font-family: var(--sans);
+  font-weight: 800; font-size: 15px;
+  color: var(--text); letter-spacing: -0.3px;
+  line-height: 1.25;
+}
+
+.brand-sub {
+  font-family: var(--mono);
+  font-size: 10px; color: var(--text3);
+  letter-spacing: 0.5px;
+}
+
+.brand-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.btag {
+  font-family: var(--mono);
+  font-size: 9.5px; font-weight: 500;
+  padding: 3px 9px; border-radius: 20px;
+  letter-spacing: 0.3px;
+}
+.btag.blue   { background: var(--blue-dim);   color: var(--blue);   border: 1px solid var(--blue-border); }
+.btag.mauve  { background: var(--mauve-dim);  color: var(--mauve);  border: 1px solid var(--mauve-border); }
+.btag.green  { background: var(--green-dim);  color: var(--green);  border: 1px solid var(--green-border); }
+
+/* Nav */
+.nav-scroll { flex: 1; padding: 16px 12px; overflow-y: auto; }
+
+.nav-group { margin-bottom: 24px; }
+
+.nav-group-title {
+  font-family: var(--mono);
+  font-size: 9.5px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--text4);
+  padding: 0 8px 8px;
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7.5px 10px; border-radius: var(--rsm);
+  font-size: 12.5px; color: var(--text3);
+  cursor: pointer; text-decoration: none;
+  transition: all 0.15s;
+  white-space: nowrap;
+  font-family: var(--mono);
+}
+
+.nav-item:hover {
+  background: var(--surface);
+  color: var(--text2);
+}
+
+.nav-item.active {
+  background: linear-gradient(135deg, rgba(137,180,250,0.12), rgba(203,166,247,0.08));
+  color: var(--blue);
+  border: 1px solid rgba(137,180,250,0.15);
+}
+
+.nav-pip {
+  width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+}
+
+/* ══ MAIN ══ */
+.main {
+  background: var(--bg);
+  padding: 52px 56px 100px;
+  min-height: 100vh;
+}
+
+.main-inner { max-width: 860px; }
+
+/* ══ PAGE HEADER ══ */
+.page-header {
+  margin-bottom: 56px;
+}
+
+.ph-eyebrow {
+  font-family: var(--mono);
+  font-size: 11px; color: var(--blue);
+  letter-spacing: 1.5px; text-transform: uppercase;
+  margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.ph-eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 24px; height: 1px;
+  background: var(--blue);
+}
+
+.page-header h1 {
+  font-family: var(--sans);
+  font-size: 36px; font-weight: 900;
+  letter-spacing: -1px; line-height: 1.1;
+  margin-bottom: 14px;
+  background: linear-gradient(135deg, var(--text) 0%, var(--blue) 50%, var(--mauve) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.page-header .desc {
+  font-size: 15px; color: var(--text3); line-height: 1.85;
+  max-width: 620px;
+}
+.page-header .desc strong { color: var(--text2); font-weight: 600; }
+
+/* ══ SECTION ══ */
+.section { margin-bottom: 60px; }
+
+.section-head {
+  display: flex; align-items: flex-start; gap: 14px;
+  margin-bottom: 20px;
+}
+
+.s-icon {
+  width: 42px; height: 42px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0; margin-top: 2px;
+}
+
+.s-icon.blue    { background: var(--blue-dim);    border: 1px solid var(--blue-border); }
+.s-icon.mauve   { background: var(--mauve-dim);   border: 1px solid var(--mauve-border); }
+.s-icon.green   { background: var(--green-dim);   border: 1px solid var(--green-border); }
+.s-icon.yellow  { background: var(--yellow-dim);  border: 1px solid var(--yellow-border); }
+.s-icon.peach   { background: var(--peach-dim);   border: 1px solid var(--peach-border); }
+.s-icon.teal    { background: var(--teal-dim);    border: 1px solid var(--teal-border); }
+.s-icon.red     { background: var(--red-dim);     border: 1px solid var(--red-border); }
+.s-icon.pink    { background: var(--pink-dim);    border: 1px solid rgba(245,194,231,0.2); }
+
+.s-title {
+  font-family: var(--sans);
+  font-size: 22px; font-weight: 800;
+  color: var(--text); letter-spacing: -0.4px;
+  margin-bottom: 4px;
+}
+
+.s-path {
+  font-family: var(--mono);
+  font-size: 11.5px; color: var(--text3);
+  background: var(--surface);
+  padding: 3px 10px; border-radius: 6px;
+  border: 1px solid var(--border2);
+  display: inline-block;
+}
+
+.s-desc {
+  font-size: 14px; color: var(--text3); line-height: 1.85;
+  margin-bottom: 20px; margin-top: 2px;
+}
+
+/* ══ CALLOUT ══ */
+.callout {
+  display: flex; gap: 12px;
+  padding: 14px 16px; border-radius: var(--rsm);
+  margin-bottom: 20px;
+  border-left: 3px solid;
+}
+
+.callout.info   { background: var(--blue-dim);   border-color: var(--blue); }
+.callout.tip    { background: var(--green-dim);  border-color: var(--green); }
+.callout.warn   { background: var(--yellow-dim); border-color: var(--yellow); }
+.callout.rule   { background: var(--mauve-dim);  border-color: var(--mauve); }
+
+.callout-icon { font-size: 18px; flex-shrink: 0; line-height: 1; }
+.callout-text { font-size: 13px; color: var(--text2); line-height: 1.85; }
+.callout-text strong { color: var(--text); font-weight: 700; }
+.callout-text code {
+  font-family: var(--mono); font-size: 11.5px;
+  background: var(--surface3); padding: 1px 6px; border-radius: 4px;
+  color: var(--blue);
+}
+
+/* ══ FILE CARD ══ */
+.file-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  margin-bottom: 14px;
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.file-card:hover {
+  border-color: var(--border);
+  box-shadow: 0 0 0 1px rgba(137,180,250,0.05), 0 8px 32px rgba(0,0,0,0.3);
+}
+
+.fc-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 13px 16px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border2);
+  cursor: pointer;
+}
+
+.fc-badge {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 700;
+  padding: 3px 8px; border-radius: 5px; flex-shrink: 0;
+  letter-spacing: 0.8px; text-transform: uppercase;
+}
+
+.b-dart   { background: rgba(137,180,250,0.15); color: var(--blue);   border: 1px solid var(--blue-border); }
+.b-yaml   { background: rgba(203,166,247,0.15); color: var(--mauve);  border: 1px solid var(--mauve-border); }
+.b-json   { background: rgba(249,226,175,0.15); color: var(--yellow); border: 1px solid var(--yellow-border); }
+.b-md     { background: rgba(166,227,161,0.15); color: var(--green);  border: 1px solid var(--green-border); }
+
+.fc-name {
+  font-family: var(--mono); font-size: 13px; font-weight: 600;
+  color: var(--text); flex: 1;
+}
+
+.fc-short {
+  font-size: 12px; color: var(--text3);
+}
+
+.fc-body { padding: 18px 18px 20px; }
+
+.fc-desc {
+  font-size: 13.5px; color: var(--text3); line-height: 1.9;
+  margin-bottom: 14px;
+}
+.fc-desc strong { color: var(--text2); font-weight: 600; }
+.fc-desc code {
+  font-family: var(--mono); font-size: 11.5px;
+  background: var(--surface3); padding: 1px 6px; border-radius: 4px;
+  color: var(--sky);
+}
+
+/* Content table */
+.ct-label {
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1.2px;
+  color: var(--text4); margin-bottom: 10px; margin-top: 16px;
+}
+.ct-label:first-child { margin-top: 0; }
+
+.ct-list { display: flex; flex-direction: column; gap: 6px; }
+
+.ct-row {
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  gap: 12px; align-items: start;
+  padding: 10px 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--rsm);
+  transition: border-color 0.15s;
+}
+.ct-row:hover { border-color: var(--border); }
+
+.ct-key {
+  font-family: var(--mono); font-size: 11.5px;
+  color: var(--peach); font-weight: 500; line-height: 1.5;
+}
+
+.ct-val {
+  font-size: 12.5px; color: var(--text3); line-height: 1.75;
+}
+.ct-val strong { color: var(--text2); font-weight: 600; }
+
+/* Code block */
+.code-block {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: var(--rsm);
+  padding: 16px 18px;
+  margin-top: 14px;
+  overflow-x: auto;
+  position: relative;
+}
+
+.code-block::before {
+  content: attr(data-lang);
+  position: absolute; top: 10px; right: 14px;
+  font-family: var(--mono); font-size: 9px;
+  color: var(--text4); letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.code-block pre {
+  font-family: var(--mono);
+  font-size: 12px; line-height: 1.75;
+  color: var(--text2);
+  white-space: pre;
+}
+
+/* Syntax tokens */
+.kw  { color: var(--mauve); }       /* keyword */
+.cls { color: var(--blue); }        /* class */
+.fn  { color: var(--green); }       /* function */
+.str { color: var(--green); }       /* string */
+.cm  { color: var(--text4); font-style: italic; }  /* comment */
+.tp  { color: var(--yellow); }      /* type */
+.num { color: var(--peach); }       /* number */
+.ann { color: var(--peach); }       /* annotation */
+.op  { color: var(--sky); }         /* operator */
+.var { color: var(--text); }        /* variable */
+.pn  { color: var(--text3); }       /* punctuation */
+
+/* Folder group */
+.folder-group {
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.fg-head {
+  background: var(--surface2);
+  padding: 11px 16px;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid var(--border2);
+}
+
+.fg-icon { font-size: 14px; }
+.fg-name { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--yellow); }
+.fg-desc { font-size: 12px; color: var(--text4); }
+
+.fg-body {
+  padding: 14px;
+  display: flex; flex-direction: column; gap: 10px;
+  background: var(--surface);
+}
+
+/* Divider */
+hr.div {
+  border: none;
+  border-top: 1px solid var(--border2);
+  margin: 40px 0;
+}
+
+/* Glow accent line at top */
+.glow-line {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--blue), var(--mauve), var(--pink), transparent);
+  margin-bottom: 0;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.section { animation: fadeInUp 0.4s ease both; }
+.section:nth-child(1) { animation-delay: 0.05s; }
+.section:nth-child(2) { animation-delay: 0.1s; }
+.section:nth-child(3) { animation-delay: 0.15s; }
+.section:nth-child(4) { animation-delay: 0.2s; }
+.section:nth-child(5) { animation-delay: 0.25s; }
+.section:nth-child(6) { animation-delay: 0.3s; }
+
+@media(max-width:860px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .main { padding: 32px 20px 60px; }
+}
+</style>
+</head>
+<body>
+
+<div class="glow-line"></div>
+
+<div class="layout">
+
+<!-- ══ SIDEBAR ══ -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-logo">
+      <div class="logo-box">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M12 24L27 9h10L22 24l15 15H27L12 24z" fill="white" opacity="0.95"/>
+          <path d="M27 39l-5-5 5-5 8 10H27z" fill="white" opacity="0.45"/>
+          <path d="M22 34l5-5-5-5-5 5 5 5z" fill="white" opacity="0.7"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Flutter Architecture</div>
+        <div class="brand-sub">বিস্তারিত গাইড</div>
+      </div>
+    </div>
+    <div class="brand-tags">
+      <span class="btag blue">Clean Arch</span>
+      <span class="btag mauve">BLoC</span>
+      <span class="btag green">Feature-First</span>
+    </div>
+  </div>
+
+  <div class="nav-scroll">
+    <div class="nav-group">
+      <div class="nav-group-title">ওভারভিউ</div>
+      <a href="#overview" class="nav-item active">
+        <div class="nav-pip" style="background:var(--blue)"></div>ভূমিকা
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">Core Layer</div>
+      <a href="#constants" class="nav-item">
+        <div class="nav-pip" style="background:var(--yellow)"></div>constants/
+      </a>
+      <a href="#di" class="nav-item">
+        <div class="nav-pip" style="background:var(--mauve)"></div>di/ — Dependency Injection
+      </a>
+      <a href="#errors" class="nav-item">
+        <div class="nav-pip" style="background:var(--red)"></div>errors/
+      </a>
+      <a href="#network" class="nav-item">
+        <div class="nav-pip" style="background:var(--sapphire)"></div>network/
+      </a>
+      <a href="#router" class="nav-item">
+        <div class="nav-pip" style="background:var(--teal)"></div>router/
+      </a>
+      <a href="#theme" class="nav-item">
+        <div class="nav-pip" style="background:var(--pink)"></div>theme/
+      </a>
+      <a href="#usecases-base" class="nav-item">
+        <div class="nav-pip" style="background:var(--lavender)"></div>usecases/ (base)
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">Feature — auth উদাহরণ</div>
+      <a href="#data-layer" class="nav-item">
+        <div class="nav-pip" style="background:var(--green)"></div>data/ layer
+      </a>
+      <a href="#domain-layer" class="nav-item">
+        <div class="nav-pip" style="background:var(--blue)"></div>domain/ layer
+      </a>
+      <a href="#presentation-layer" class="nav-item">
+        <div class="nav-pip" style="background:var(--mauve)"></div>presentation/ layer
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">বাকি অংশ</div>
+      <a href="#shared" class="nav-item">
+        <div class="nav-pip" style="background:var(--teal)"></div>shared/
+      </a>
+      <a href="#root" class="nav-item">
+        <div class="nav-pip" style="background:var(--text3)"></div>Root Files
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+<div class="main-inner">
+
+<!-- PAGE HEADER -->
+<div id="overview" class="section">
+  <div class="page-header">
+    <div class="ph-eyebrow">Flutter Industrial Structure</div>
+    <h1>ফোল্ডার স্ট্রাকচার<br>বিস্তারিত গাইড</h1>
+    <p class="desc">
+      প্রতিটি ফোল্ডারে <strong>কী ধরনের ফাইল থাকে</strong> এবং প্রতিটি ফাইলের ভেতরে <strong>কোন ধরনের কোড ও ডেটা থাকে</strong> — সম্পূর্ণ বাংলায় ব্যাখ্যা সহ। Clean Architecture + BLoC অনুসরণ করে।
+    </p>
+  </div>
+
+  <div class="callout info">
+    <div class="callout-icon">🧭</div>
+    <div class="callout-text">
+      <strong>মূল ধারণা:</strong> প্রজেক্ট দুই ভাগে বিভক্ত — <code>core/</code> (সবার জন্য common infrastructure) এবং <code>features/</code> (প্রতিটি screen এর জন্য আলাদা module)। প্রতিটি feature আবার তিন layer এ বিভক্ত: <code>data → domain → presentation</code>।
+    </div>
+  </div>
+</div>
+
+<!-- ══ CONSTANTS ══ -->
+<div id="constants" class="section">
+  <div class="section-head">
+    <div class="s-icon yellow">🎨</div>
+    <div>
+      <div class="s-title">core/constants/</div>
+      <span class="s-path">lib/core/constants/</span>
+    </div>
+  </div>
+  <p class="s-desc">সব hardcoded value এখানে থাকে। কোনো Widget এ সরাসরি <code style="font-family:var(--mono);font-size:12px;background:var(--surface3);padding:1px 6px;border-radius:4px;color:var(--sky)">Colors.blue</code> বা <code style="font-family:var(--mono);font-size:12px;background:var(--surface3);padding:1px 6px;border-radius:4px;color:var(--sky)">"Login"</code> লেখা উচিত না — সব এখান থেকে নিতে হবে।</p>
+
+  <div class="file-card">
+    <div class="fc-head">
+      <span class="fc-badge b-dart">Dart</span>
+      <span class="fc-name">app_colors.dart</span>
+      <span class="fc-short">পুরো অ্যাপের রং সংগ্রহ</span>
+    </div>
+    <div class="fc-body">
+      <p class="fc-desc">এই ফাইলে অ্যাপের <strong>সব রং একটি class এ</strong> সংজ্ঞায়িত থাকে। কোনো Widget এ সরাসরি color code লেখা উচিত না।</p>
+      <div class="ct-label">ভেতরে যা থাকে</div>
+      <div class="ct-list">
+        <div class="ct-row"><span class="ct-key">AppColors.primary</span><div class="ct-val">অ্যাপের <strong>মূল রং</strong> — Button, AppBar, active icon এ ব্যবহার হয়।</div></div>
+        <div class="ct-row"><span class="ct-key">AppColors.secondary</span><div class="ct-val"><strong>সহায়ক রং</strong> — secondary button বা highlight এ।</div></div>
+        <div class="ct-row"><span class="ct-key">AppColors.background</span><div class="ct-val">Scaffold এর <strong>পেছনের রং</strong>।</div></div>
+        <div class="ct-row"><span class="ct-key">AppColors.surface</span><div class="ct-val">Card, BottomSheet এর রং।</div></div>
+        <div class="ct-row"><span class="ct-key">AppColors.error</span><div class="ct-val"><strong>Error message</strong> এর জন্য — সাধারণত লাল।</div></div>
+        <div class="ct-row"><span class="ct-key">AppColors.textPrimary</span><div class="ct-val"><strong>মূল লেখার রং</strong> — শিরোনাম, body text।</div></div>
+        <div class="ct-row"><span class="ct-key">AppColors.textSecondary</span><div class="ct-val"><strong>হালকা লেখার রং</strong> — subtitle, hint text।</div></div>
+        <div class="ct-row"><span class="ct-key">AppColors.divider</span><div class="ct-val">Line, separator এর রং।</div></div>
+      </div>
+      <div class="code-block" data-lang="dart">
+        <pre><span class="cm">// lib/core/constants/app_colors.dart</span>
+<span class="kw">import</span> <span class="str">'package:flutter/material.dart'</span><span class="pn">;</span>
+
+<span class="kw">class</span> <span class="cls">AppColors</span> <span class="pn">{</span>
+  <span class="cls">AppColors</span><span class="pn">._();</span> <span class="cm">// বাইরে থেকে instantiate করা যাবে না</span>
+
+  <span class="kw">static const</span> <span class="tp">Color</span> primary      <span class="op">=</span> <span class="cls">Color</span><span class="pn">(</span><span class="num">0xFF0468D7</span><span class="pn">);</span>
+  <span class="kw">static const</span> <span class="tp">Color</span> secondary    <span class="op">=</span> <span class="cls">Color</span><span class="pn">(</span><span class="num">0xFF54C5F8</span><span class="pn">);</span>
+  <span class="kw">static const</span> <span class="tp">Color</span> background   <span class="op">=</span> <span class="cls">Color</span><span class="pn">(</span><span class="num">0xFF1E1E2E</span><span class="pn">);</span>
+  <span class="kw">static const</span> <span class="tp">Color</span> surface      <span class="op">=</span> <span class="cls">Color</span><span class="pn">(</span><span class="num">0xFF252537</span><span class="pn">);</span>
+  <span class="kw">static const</span> <span class="tp">Color</span> error        <span class="op">=</span> <span class="cls">Color</span><span class="pn">(</span><span class="num">0xFFF38BA8</span><span class="pn">);</span>
+  <span class="kw">static const</span> <span class="tp">Color</span> textPrimary  <span class="op">=</span> <span class="cls">Color</span><span class="pn">(</span><span class="num">0xFFCDD6F4</span><span class="pn">);</span>
+  <span class="kw">static const</span> <span class="tp">Color</span> textSecondary<span class="op">=</span> <span class="cls">Color</span><span class="pn">(</span><span class="num">0xFF7F849C</span><span class="pn">);</span>
+  <span class="kw">static const</span> <span class="tp">Color</span> divider      <span class="op">=</span> <span class="cls">Color</span><span class="pn">(</span><span class="num">0xFF383854</span><span class="pn">);</span>
+<span class="pn">}</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="file-card">
+    <div class="fc-head">
+      <span class="fc-badge b-dart">Dart</span>
+      <span class="fc-name">app_strings.dart</span>
+      <span class="fc-short">সব লেখা ও টেক্সট</span>
+    </div>
+    <div class="fc-body">
+      <p class="fc-desc">অ্যাপের <strong>সব visible লেখা (string)</strong> এই ফাইলে। Localization (বহু ভাষা) করতে চাইলে এটা অনেক সহজ করে দেয়।</p>
+      <div class="ct-list">
+        <div class="ct-row"><span class="ct-key">AppStrings.appName</span><div class="ct-val">অ্যাপের নাম — AppBar, splash screen এ।</div></div>
+        <div class="ct-row"><span class="ct-key">AppStrings.login</span><div class="ct-val">Login button বা page title এর text।</div></div>
+        <div class="ct-row"><span class="ct-key">AppStrings.networkError</span><div class="ct-val">ইন্টারনেট না থাকলে দেখানোর message।</div></div>
+        <div class="ct-row"><span class="ct-key">AppStrings.serverError</span><div class="ct-val">API fail হলে দেখানোর message।</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="file-card">
+    <div class="fc-head">
+      <span class="fc-badge b-dart">Dart</span>
+      <span class="fc-name">app_sizes.dart</span>
+      <span class="fc-short">padding, margin, border radius</span>
+    </div>
+    <div class="fc-body">
+      <p class="fc-desc">Design system এর <strong>spacing values</strong>। সব Widget একই spacing ব্যবহার করলে UI consistent হয়।</p>
+      <div class="ct-list">
+        <div class="ct-row"><span class="ct-key">AppSizes.xs / sm / md / lg / xl</span><div class="ct-val"><strong>4, 8, 16, 24, 32px</strong> — ছোট থেকে বড় spacing।</div></div>
+        <div class="ct-row"><span class="ct-key">AppSizes.borderRadius</span><div class="ct-val">Button, Card এর কোণের গোলাই।</div></div>
+        <div class="ct-row"><span class="ct-key">AppSizes.iconSize</span><div class="ct-val">Standard icon এর আকার।</div></div>
+        <div class="ct-row"><span class="ct-key">AppSizes.buttonHeight</span><div class="ct-val">সব Button এর default height।</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="file-card">
+    <div class="fc-head">
+      <span class="fc-badge b-dart">Dart</span>
+      <span class="fc-name">app_assets.dart</span>
+      <span class="fc-short">image ও icon এর path</span>
+    </div>
+    <div class="fc-body">
+      <p class="fc-desc"><code>assets/</code> ফোল্ডারে থাকা ফাইলের <strong>path constant</strong> হিসেবে। Typo এড়াতে সরাসরি string লেখার বদলে এখান থেকে নেওয়া হয়।</p>
+      <div class="ct-list">
+        <div class="ct-row"><span class="ct-key">AppAssets.logo</span><div class="ct-val"><code>'assets/images/logo.png'</code> — অ্যাপের logo।</div></div>
+        <div class="ct-row"><span class="ct-key">AppAssets.splashBg</span><div class="ct-val">Splash screen এর background image।</div></div>
+        <div class="ct-row"><span class="ct-key">AppAssets.emptyIcon</span><div class="ct-val">Empty state দেখানোর ছবি।</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DI ══ -->
+<div id="di" class="section">
+  <div class="section-head">
+    <div class="s-icon mauve">🔌</div>
+    <div>
+      <div class="s-title">core/di/ — Dependency Injection</div>
+      <span class="s-path">lib/core/di/</span>
+    </div>
+  </div>
+  <p class="s-desc">Dependency Injection মানে — কোনো class নিজে তার dependency তৈরি করবে না, বাইরে থেকে দেওয়া হবে। <code style="font-family:var(--mono);color:var(--sky);background:var(--surface3);padding:1px 6px;border-radius:4px;font-size:12px">get_it</code> package দিয়ে সব dependency এখানে register করা হয়।</p>
+
+  <div class="callout rule">
+    <div class="callout-icon">💡</div>
+    <div class="callout-text"><strong>কেন দরকার?</strong> যদি <code>AuthBloc</code> এর ভেতরে <code>LoginUseCase()</code> লেখা হয়, তাহলে <code>AuthBloc</code> টেস্ট করতে real API call লাগবে। DI ব্যবহার করলে টেস্টে fake <code>LoginUseCase</code> দেওয়া যায় — real call ছাড়াই।</div>
+  </div>
+
+  <div class="file-card">
+    <div class="fc-head">
+      <span class="fc-badge b-dart">Dart</span>
+      <span class="fc-name">injection_container.dart</span>
+      <span class="fc-short">সব dependency এর registration</span>
+    </div>
+    <div class="fc-body">
+      <p class="fc-desc">এই ফাইলে <code>GetIt</code> instance এ সব class <strong>register</strong> করা হয়। <code>main.dart</code> এ একবার <code>init()</code> call করলেই সব setup।</p>
+      <div class="ct-label">Registration এর ধরন</div>
+      <div class="ct-list">
+        <div class="ct-row"><span class="ct-key">registerFactory()</span><div class="ct-val"><strong>প্রতিবার নতুন instance</strong> — BLoC এর জন্য। প্রতিটি screen নতুন BLoC পাবে।</div></div>
+        <div class="ct-row"><span class="ct-key">registerLazySingleton()</span><div class="ct-val"><strong>একটিই instance, প্রথম use এ তৈরি</strong> — UseCase, Repository, DataSource এর জন্য।</div></div>
+        <div class="ct-row"><span class="ct-key">registerSingleton()</span><div class="ct-val"><strong>app শুরুতেই তৈরি</strong> — Dio, SharedPrefs এর জন্য।</div></div>
+      </div>
+      <div class="ct-label">কোন কোন class register হয়</div>
+      <div class="ct-list">
+        <div class="ct-row"><span class="ct-key">External (3rd party)</span><div class="ct-val"><code>Dio</code>, <code>SharedPreferences</code>, <code>HiveBox</code> — বাইরের package।</div></div>
+        <div class="ct-row"><span class="ct-key">Data Sources</span><div class="ct-val"><code>AuthRemoteDataSource</code>, <code>AuthLocalDataSource</code> — API ও local DB।</div></div>
+        <div class="ct-row"><span class="ct-key">Repositories</span><div class="ct-val"><code>AuthRepositoryImpl</code> — domain layer এর implementation।</div></div>
+        <div class="ct-row"><span class="ct-key">Use Cases</span><div class="ct-val"><code>LoginUseCase</code>, <code>LogoutUseCase</code>, <code>GetUserUseCase</code> ইত্যাদি।</div></div>
+        <div class="ct-row"><span class="ct-key">BLoCs / Cubits</span><div class="ct-val"><code>AuthBloc</code> — factory (screen প্রতি নতুন)।</div></div>
+      </div>
+      <div class="code-block" data-lang="dart">
+        <pre><span class="cm">// lib/core/di/injection_container.dart</span>
+<span class="kw">final</span> <span class="var">sl</span> <span class="op">=</span> <span class="cls">GetIt</span><span class="pn">.</span>instance<span class="pn">;</span> <span class="cm">// sl = Service Locator</span>
+
+<span class="tp">Future</span><span class="pn">&lt;</span><span class="tp">void</span><span class="pn">&gt;</span> <span class="fn">init</span><span class="pn">()</span> <span class="kw">async</span> <span class="pn">{</span>
+  <span class="cm">// BLoC — factory: প্রতি screen এ নতুন</span>
+  <span class="var">sl</span><span class="pn">.</span><span class="fn">registerFactory</span><span class="pn">(()</span> <span class="op">=></span> <span class="cls">AuthBloc</span><span class="pn">(</span>loginUseCase<span class="pn">:</span> <span class="var">sl</span><span class="pn">()));</span>
+
+  <span class="cm">// Use Cases — lazy singleton</span>
+  <span class="var">sl</span><span class="pn">.</span><span class="fn">registerLazySingleton</span><span class="pn">(()</span> <span class="op">=></span> <span class="cls">LoginUseCase</span><span class="pn">(</span><span class="var">sl</span><span class="pn">()));</span>
+  <span class="var">sl</span><span class="pn">.</span><span class="fn">registerLazySingleton</span><span class="pn">(()</span> <span class="op">=></span> <span class="cls">LogoutUseCase</span><span class="pn">(</span><span class="var">sl</span><span class="pn">()));</span>
+
+  <span class="cm">// Repository (interface → impl mapping)</span>
+  <span class="var">sl</span><span class="pn">.</span><span class="fn">registerLazySingleton</span><span class="pn">&lt;</span><span class="cls">AuthRepository</span><span class="pn">&gt;(</span>
+    <span class="pn">()</span> <span class="op">=></span> <span class="cls">AuthRepositoryImpl</span><span class="pn">(</span>remoteDs<span class="pn">:</span> <span class="var">sl</span><span class="pn">(),</span> localDs<span class="pn">:</span> <span class="var">sl</span><span class="pn">()),</span>
+  <span class="pn">);</span>
+
+  <span class="cm">// External dependencies</span>
+  <span class="var">sl</span><span class="pn">.</span><span class="fn">registerLazySingleton</span><span class="pn">(()</span> <span class="op">=></span> <span class="cls">Dio</span><span class="pn">());</span>
+<span class="pn">}</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ERRORS ══ -->
+<div id="errors" class="section">
+  <div class="section-head">
+    <div class="s-icon red">❌</div>
+    <div>
+      <div class="s-title">core/errors/</div>
+      <span class="s-path">lib/core/errors/</span>
+    </div>
+  </div>
+  <p class="s-desc">যত ধরনের error হতে পারে সব এখানে class আকারে। <code style="font-family:var(--mono);color:var(--sky);background:var(--surface3);padding:1px 6px;border-radius:4px;font-size:12px">dartz</code> এর <code style="font-family:var(--mono);color:var(--sky);background:var(--surface3);padding:1px 6px;border-radius:4px;font-size:12px">Either&lt;Failure, Success&gt;</code> pattern ব্যবহার করে error handle করা হয়।</p>
+
+  <div class="file-card">
+    <div class="fc-head">
+      <span class="fc-badge b-dart">Dart</span>
+      <span class="fc-name">failures.dart</span>
+      <span class="fc-short">Domain layer এর error class</span>
+    </div>
+    <div class="fc-body">
+      <p class="fc-desc"><strong>Failure</strong> হলো domain layer এর error। Repository throw করে না — <code>Left(Failure)</code> return করে। এটা code কে predictable করে।</p>
+      <div class="ct-list">
+        <div class="ct-row"><span class="ct-key">abstract Failure</span><div class="ct-val">সব Failure এর <strong>base class</strong> — <code>message</code> এবং <code>statusCode</code> রাখে।</div></div>
+        <div class="ct-row"><span class="ct-key">ServerFailure</span><div class="ct-val">API server থেকে error — <strong>4xx, 5xx</strong> HTTP status।</div></div>
+        <div class="ct-row"><span class="ct-key">NetworkFailure</span><div class="ct-val">ইন্টারনেট <strong>connection নেই</strong> তখন।</div></div>
+        <div class="ct-row"><span class="ct-key">CacheFailure</span><div class="ct-val">Local storage read/write <strong>সমস্যা</strong> হলে।</div></div>
+        <div class="ct-row"><span class="ct-key">AuthFailure</span><div class="ct-val">Login failed, token expired — <strong>401 Unauthorized</strong>।</div></div>
+        <div class="ct-row"><span class="ct-key">ValidationFailure</span><div class="ct-val">Input validation fail — email format ভুল, password ছোট ইত্যাদি।</div></div>
+      </div>
+      <div class="code-block" data-lang="dart">
+        <pre><span class="kw">abstract class</span> <span class="cls">Failure</span> <span class="kw">extends</span> <span class="cls">Equatable</span> <span class="pn">{</span>
+  <span class="kw">const</span> <span class="cls">Failure</span><span class="pn">({</span><span class="kw">required this</span><span class="pn">.</span>message<span class="pn">,</span> <span class="kw">this</span><span class="pn">.</span>statusCode <span class="op">=</span> <span class="num">500</span><span class="pn">});</span>
+  <span class="kw">final</span> <span class="tp">String</span> message<span class="pn">;</span>
+  <span class="kw">final</span> <span class="tp">int</span> statusCode<span class="pn">;</span>
+  <span class="ann">@override</span> <span class="tp">List</span> <span class="kw">get</span> props <span class="op">=></span> <span class="pn">[</span>message<span class="pn">,</span> statusCode<span class="pn">];</span>
+<span class="pn">}</span>
+
+<span class="kw">class</span> <span class="cls">ServerFailure</span>  <span class="kw">extends</span> <span class="cls">Failure</span> <span class="pn">{</span>
+  <span class="kw">const</span> <span class="cls">ServerFailure</span><span class="pn">({</span><span class="kw">required super</span><span class="pn">.</span>message<span class="pn">,</span> <span class="kw">super</span><span class="pn">.</span>statusCode<span class="pn">});</span>
+<span class="pn">}</span>
+<span class="kw">class</span> <span class="cls">NetworkFailure</span> <span class="kw">extends</span> <span class="cls">Failure</span> <span class="pn">{</span>
+  <span class="kw">const</span> <span class="cls">NetworkFailure</span><span class="pn">()</span> <span class="pn">:</span> <span class="kw">super</span><span class="pn">(</span>message<span class="pn">:</span> <span class="str">'ইন্টারনেট সংযোগ নেই'</span><span class="pn">);</span>
+<span class="pn">}</span>
+<span class="kw">class</span> <span class="cls">AuthFailure</span>    <span class="kw">extends</span> <span class="cls">Failure</span> <span class="pn">{</span>
+  <span class="kw">const</span> <span class="cls">AuthFailure</span><span class="pn">({</span><span class="kw">required super</span><span class="pn">.</span>message<span class="pn">,</span> <span class="kw">super</span><span class="pn">.</span>statusCode <span class="op">=</span> <span class="num">401</span><span class="pn">});</span>
+<span class="pn">}</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="file-card">
+    <div class="fc-head">
+      <span class="fc-badge b-dart">Dart</span>
+      <span class="fc-name">exceptions.dart</span>
+      <span class="fc-short">Data layer এর raw error</span>
+    </div>
+    <div class="fc-body">
+      <p class="fc-desc"><strong>Exception</strong> হলো data layer এ throw করা raw error। Repository এটাকে catch করে <code>Failure</code> এ রূপান্তর করে domain layer এ পাঠায়।</p>
+      <div class="ct-list">
+        <div class="ct-row"><span class="ct-key">ServerException</span><div class="ct-val">Dio HTTP call fail হলে DataSource এটি throw করে। <code>message</code> ও <code>statusCode</code> রাখে।</div></div>
+        <div class="ct-row"><span class="ct-key">CacheException</span><div class="ct-val">Hive বা SharedPrefs read/write fail হলে।</div></div>
+        <div class="ct-row"><span class="ct-key">NetworkException</span><div class="ct-val">Internet না থাকলে।</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ NETWORK ══ -->
+<div id="network" class="section">
+  <div class="section-head">
+    <div class="s-icon blue">🌐</div>
+    <div>
+      <div class="s-title">core/network/</div>
+      <span class="s-path">lib/core/network/</span>
+    </div>
+  </div>
+  <p class="s-desc">HTTP communication এর সব infrastructure। <code style="font-family:var(--mono);color:var(--sky);background:var(--surface3);padding:1px 6px;border-radius:4px;font-size:12px">Dio</code> client setup, interceptors, internet connectivity check — সব এখানে।</p>
+
+  <div class="file-card">
+    <div class="fc-head">
+      <span class="fc-badge b-dart">Dart</span>
+      <span class="fc-name">api_client.dart</span>
+      <span class="fc-short">Dio HTTP client সম্পূর্ণ setup</span>
+    </div>
+    <div class="fc-body">
+      <p class="fc-desc"><code>Dio</code> instance কে configure করা হয় এখানে — <strong>Base URL</strong>, timeout, headers, এবং interceptors।</p>
+      <div class="ct-list">
+        <div class="ct-row"><span class="ct-key">BaseOptions</span><div class="ct-val"><strong>baseUrl</strong> (API server), <strong>connectTimeout</strong> (কতক্ষণ অপেক্ষা), <strong>receiveTimeout</strong> সেট।</div></div>
+        <div class="ct-row"><span class="ct-key">AuthInterceptor</span><div class="ct-val">প্রতিটি request এ <strong>Authorization: Bearer {token}</strong> header যোগ।</div></div>
+        <div class="ct-row"><span class="ct-key">LoggingInterceptor</span><div class="ct-val">Debug mode এ <strong>সব request ও response log</strong> করে console এ।</div></div>
+        <div class="ct-row"><span class="ct-key">RetryInterceptor</span><div class="ct-val">Network fail হলে <strong>automatically retry</strong> করে।</div></div>
+        <div class="ct-row"><span class="ct-key">ErrorInterceptor</span><div class="ct-val">401 আসলে <strong>token refresh</strong> করার চেষ্টা করে।</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="file-card">
+    <div class="fc-head">
+      <span class="fc-badge b-dart">Dart</span>
+      <span class="fc-name">network_info.dart</span>
+      <span class="fc-short">Internet connection চেক</span>
+    </div>
+    <div class="fc-body">
+      <p class="fc-desc">Repository API call করার আগে <strong>internet আছে কিনা</strong> চেক করে। না থাকলে API call না করেই <code>NetworkFailure</code> return করে।</p>
+      <div class="ct-list">
+        <div class="ct-row"><span class="ct-key">abstract NetworkInfo</span><div class="ct-val">Interface — শুধু <code>Future&lt;bool&gt; get isConnected</code> property।</div></div>
+        <div class="ct-row"><span class="ct-key">NetworkInfoImpl</span><div class="ct-val"><code>connectivity_plus</code> package দিয়ে actual WiFi/Mobile data চেক।</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ROUTER ══ -->
+<div id="router" class="section">
+  <div class="section-head">
+    <div class="s-icon teal">🗺️</div>
+    <div>
+      <div class="s-title">core/router/</div>
+      <span class="s-path">lib/core/router/</span>
+    </div>
+  </div>
+  <p class="s-desc"><code style="font-family:var(--mono);color:var(--sky);background:var(--surface3);padding:1px 6px;border-radius:4px;font-size:12px">go_router</code> দিয়ে অ্যাপের সব screen এর navigation centrally manage করা হয়।</p>
+
+  <div class="file-card">
+    <div class="fc-head">
+      <span class="fc-badge b-dart">Dart</span>
+      <span class="fc-name">app_router.dart</span>
+      <span class="fc-short">সব route এর সংজ্ঞা</span>
+    </div>
+    <div class="fc-body">
+      <div class="ct-list">
+        <div class="ct-row"><span class="ct-key">GoRouter instance</span><div class="ct-val">সব <code>GoRoute</code> এখানে — path ও কোন Widget দেখাবে সব define।</div></div>
+        <div class="ct-row"><span class="ct-key">redirect logic</span><div class="ct-val">User <strong>login করা আছে কিনা</strong> দেখে সঠিক screen এ পাঠায়। না থাকলে <code>/login</code> এ।</div></div>
+        <div class="ct-row"><span class="ct-key">errorBuilder</span><div class="ct-val">ভুল route গেলে <strong>404 page</strong> দেখায়।</div></div>
+        <div class="ct-row"><span class="ct-key">ShellRoute</span><div class="ct-val"><strong>Bottom navigation bar</strong> সহ screen group করার জন্য।</div></div>
+        <div class="ct-row"><span class="ct-key">nested routes</span><div class="ct-val">যেমন <code>/profile/:id</code> — dynamic parameter সহ route।</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="file-card">
+    <div class="fc-head">
+      <span class="fc-badge b-dart">Dart</span>
+      <span class="fc-name">route_names.dart</span>
+      <span class="fc-short">Route path constant</span>
+    </div>
+    <div class="fc-body">
+      <div class="code-block" data-lang="dart">
+        <pre><span class="kw">class</span> <span class="cls">RouteNames</span> <span class="pn">{</span>
+  <span class="cls">RouteNames</span><span class="pn">._();</span>
+  <span class="kw">static const</span> splash    <span class="op">=</span> <span class="str">'/'</span><span class="pn">;</span>
+  <span class="kw">static const</span> login     <span class="op">=</span> <span class="str">'/login'</span><span class="pn">;</span>
+  <span class="kw">static const</span> register  <span class="op">=</span> <span class="str">'/register'</span><span class="pn">;</span>
+  <span class="kw">static const</span> home      <span class="op">=</span> <span class="str">'/home'</span><span class="pn">;</span>
+  <span class="kw">static const</span> profile   <span class="op">=</span> <span class="str">'/profile'</span><span class="pn">;</span>
+  <span class="kw">static const</span> profileId <span class="op">=</span> <span class="str">'/profile/:id'</span><span class="pn">;</span>
+  <span class="kw">static const</span> settings  <span class="op">=</span> <span class="str">'/settings'</span><span class="pn">;</span>
+<span class="pn">}</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ THEME ══ -->
+<div id="theme" class="section">
+  <div class="section-head">
+    <div class="s-icon pink">🎨</div>
+    <div>
+      <div class="s-title">core/theme/</div>
+      <span class="s-path">lib/core/theme/</span>
+    </div>
+  </div>
+
+  <div class="file-card">
+    <div class="fc-head">
+      <span class="fc-badge b-dart">Dart</span>
+      <span class="fc-name">app_theme.dart</span>
+      <span class="fc-short">Light ও Dark ThemeData</span>
+    </div>
+    <div class="fc-body">
+      <div class="ct-list">
+        <div class="ct-row"><span class="ct-key">AppTheme.light</span><div class="ct-val">Light mode এর <code>ThemeData</code> — সব widget এর default color ও style।</div></div>
+        <div class="ct-row"><span class="ct-key">AppTheme.dark</span><div class="ct-val">Dark mode এর <code>ThemeData</code>।</div></div>
+        <div class="ct-row"><span class="ct-key">ElevatedButtonTheme</span><div class="ct-val">সব ElevatedButton এর default <strong>shape, color, padding</strong>।</div></div>
+        <div class="ct-row"><span class="ct-key">InputDecorationTheme</span><div class="ct-val">সব TextField এর default <strong>border, fill, hint style</strong>।</div></div>
+        <div class="ct-row"><span class="ct-key">AppBarTheme</span><div class="ct-val">সব AppBar এর default <strong>background, title style, elevation</strong>।</div></div>
+        <div class="ct-row"><span class="ct-key">CardTheme</span><div class="ct-val">Card এর default shape, shadow, color।</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="file-card">
+    <div class="fc-head">
+      <span class="fc-badge b-dart">Dart</span>
+      <span class="fc-name">text_styles.dart</span>
+      <span class="fc-short">Typography preset</span>
+    </div>
+    <div class="fc-body">
+      <div class="ct-list">
+        <div class="ct-row"><span class="ct-key">AppTextStyles.heading1</span><div class="ct-val">বড় শিরোনাম — <strong>bold, 28px</strong>।</div></div>
+        <div class="ct-row"><span class="ct-key">AppTextStyles.heading2</span><div class="ct-val">Section শিরোনাম — <strong>semibold, 22px</strong>।</div></div>
+        <div class="ct-row"><span class="ct-key">AppTextStyles.body</span><div class="ct-val">সাধারণ লেখা — <strong>regular, 14px</strong>।</div></div>
+        <div class="ct-row"><span class="ct-key">AppTextStyles.caption</span><div class="ct-val">ছোট supplementary লেখা — <strong>12px, light color</strong>।</div></div>
+        <div class="ct-row"><span class="ct-key">AppTextStyles.button</span><div class="ct-val">Button এর লেখা — <strong>semibold, 15px</strong>।</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ USECASES BASE ══ -->
+<div id="usecases-base" class="section">
+  <div class="section-head">
+    <div class="s-icon" style="background:rgba(180,190,254,0.08);border:1px solid rgba(180,190,254,0.2)">🧩</div>
+    <div>
+      <div class="s-title">core/usecases/</div>
+      <span class="s-path">lib/core/usecases/</span>
+    </div>
+  </div>
+
+  <div class="file-card">
+    <div class="fc-head">
+      <span class="fc-badge b-dart">Dart</span>
+      <span class="fc-name">usecase.dart</span>
+      <span class="fc-short">সব UseCase এর base abstract class</span>
+    </div>
+    <div class="fc-body">
+      <p class="fc-desc">সব UseCase এই একটি abstract class extend করে। <code>Type</code> = কী return করবে, <code>Params</code> = কী input নেবে।</p>
+      <div class="code-block" data-lang="dart">
+        <pre><span class="cm">// lib/core/usecases/usecase.dart</span>
+<span class="kw">import</span> <span class="str">'package:dartz/dartz.dart'</span><span class="pn">;</span>
+
+<span class="kw">abstract class</span> <span class="cls">UseCase</span><span class="pn">&lt;</span><span class="tp">Type</span><span class="pn">,</span> <span class="tp">Params</span><span class="pn">&gt; {</span>
+  <span class="tp">Future</span><span class="pn">&lt;</span><span class="cls">Either</span><span class="pn">&lt;</span><span class="tp">Failure</span><span class="pn">,</span> <span class="tp">Type</span><span class="pn">&gt;&gt;</span> <span class="fn">call</span><span class="pn">(</span><span class="tp">Params</span> params<span class="pn">);</span>
+<span class="pn">}</span>
+
+<span class="cm">// Parameter নেই এমন UseCase এর জন্য</span>
+<span class="kw">class</span> <span class="cls">NoParams</span> <span class="kw">extends</span> <span class="cls">Equatable</span> <span class="pn">{</span>
+  <span class="ann">@override</span> <span class="tp">List</span> <span class="kw">get</span> props <span class="op">=></span> <span class="pn">[];</span>
+<span class="pn">}</span>
+
+<span class="cm">// উদাহরণ:</span>
+<span class="cm">// class LoginUseCase extends UseCase&lt;UserEntity, LoginParams&gt;</span>
+<span class="cm">// class LogoutUseCase extends UseCase&lt;void, NoParams&gt;</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="div">
+
+<!-- ══ DATA LAYER ══ -->
+<div id="data-layer" class="section">
+  <div class="section-head">
+    <div class="s-icon green">💾</div>
+    <div>
+      <div class="s-title">features/auth/data/</div>
+      <span class="s-path">lib/features/auth/data/</span>
+    </div>
+  </div>
+  <p class="s-desc">Data layer এ <strong>তিন ধরনের ফাইল</strong> — models (JSON parsing), datasources (actual API/DB call), এবং repository implementation।</p>
+
+  <div class="folder-group">
+    <div class="fg-head">
+      <div class="fg-icon">📂</div>
+      <div class="fg-name">models/</div>
+      <div class="fg-desc">— JSON থেকে Dart object</div>
+    </div>
+    <div class="fg-body">
+      <div class="file-card" style="margin-bottom:0">
+        <div class="fc-head">
+          <span class="fc-badge b-dart">Dart</span>
+          <span class="fc-name">user_model.dart</span>
+          <span class="fc-short">API response → Dart object</span>
+        </div>
+        <div class="fc-body">
+          <p class="fc-desc"><strong>Model</strong> হলো API JSON কে Dart object এ convert করার class। এটি domain layer এর <code>UserEntity</code> extend করে এবং JSON parsing যোগ করে।</p>
+          <div class="ct-list">
+            <div class="ct-row"><span class="ct-key">extends UserEntity</span><div class="ct-val">Entity এর সব field পাবে। Model শুধু JSON parsing এর অতিরিক্ত কাজ করে।</div></div>
+            <div class="ct-row"><span class="ct-key">factory fromJson(Map)</span><div class="ct-val">API থেকে আসা <strong>JSON Map → Model object</strong>। Server এর field name ভিন্ন হলে এখানে map করা হয়।</div></div>
+            <div class="ct-row"><span class="ct-key">toJson()</span><div class="ct-val">Model → <strong>JSON Map</strong> — local storage এ save করতে বা API তে পাঠাতে।</div></div>
+            <div class="ct-row"><span class="ct-key">copyWith()</span><div class="ct-val">কিছু field পরিবর্তন করে <strong>নতুন copy</strong> — original অপরিবর্তিত।</div></div>
+          </div>
+          <div class="code-block" data-lang="dart">
+            <pre><span class="kw">class</span> <span class="cls">UserModel</span> <span class="kw">extends</span> <span class="cls">UserEntity</span> <span class="pn">{</span>
+  <span class="kw">const</span> <span class="cls">UserModel</span><span class="pn">({</span>
+    <span class="kw">required super</span><span class="pn">.</span>id<span class="pn">,</span>     <span class="kw">required super</span><span class="pn">.</span>name<span class="pn">,</span>
+    <span class="kw">required super</span><span class="pn">.</span>email<span class="pn">,</span>  <span class="kw">super</span><span class="pn">.</span>avatarUrl<span class="pn">,</span>
+  <span class="pn">});</span>
+
+  <span class="kw">factory</span> <span class="cls">UserModel</span><span class="pn">.</span><span class="fn">fromJson</span><span class="pn">(</span><span class="tp">Map</span><span class="pn">&lt;</span><span class="tp">String</span><span class="pn">,</span> <span class="kw">dynamic</span><span class="pn">&gt;</span> json<span class="pn">)</span> <span class="op">=></span> <span class="cls">UserModel</span><span class="pn">(</span>
+    id<span class="pn">:</span> json<span class="pn">[</span><span class="str">'id'</span><span class="pn">]</span>         <span class="kw">as</span> <span class="tp">String</span><span class="pn">,</span>
+    name<span class="pn">:</span> json<span class="pn">[</span><span class="str">'name'</span><span class="pn">]</span>     <span class="kw">as</span> <span class="tp">String</span><span class="pn">,</span>
+    email<span class="pn">:</span> json<span class="pn">[</span><span class="str">'email'</span><span class="pn">]</span>   <span class="kw">as</span> <span class="tp">String</span><span class="pn">,</span>
+    <span class="cm">// server এ 'avatar_url', Dart এ 'avatarUrl'</span>
+    avatarUrl<span class="pn">:</span> json<span class="pn">[</span><span class="str">'avatar_url'</span><span class="pn">]</span> <span class="kw">as</span> <span class="tp">String</span>?<span class="pn">,</span>
+  <span class="pn">);</span>
+
+  <span class="tp">Map</span><span class="pn">&lt;</span><span class="tp">String</span><span class="pn">,</span> <span class="kw">dynamic</span><span class="pn">&gt;</span> <span class="fn">toJson</span><span class="pn">()</span> <span class="op">=></span> <span class="pn">{</span>
+    <span class="str">'id'</span><span class="pn">:</span> id<span class="pn">,</span> <span class="str">'name'</span><span class="pn">:</span> name<span class="pn">,</span>
+    <span class="str">'email'</span><span class="pn">:</span> email<span class="pn">,</span> <span class="str">'avatar_url'</span><span class="pn">:</span> avatarUrl<span class="pn">,</span>
+  <span class="pn">};</span>
+<span class="pn">}</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="folder-group">
+    <div class="fg-head">
+      <div class="fg-icon">📂</div>
+      <div class="fg-name">datasources/</div>
+      <div class="fg-desc">— API ও Database এর actual call</div>
+    </div>
+    <div class="fg-body">
+      <div class="file-card" style="margin-bottom:8px">
+        <div class="fc-head">
+          <span class="fc-badge b-dart">Dart</span>
+          <span class="fc-name">auth_remote_data_source.dart</span>
+          <span class="fc-short">Dio দিয়ে HTTP request</span>
+        </div>
+        <div class="fc-body">
+          <p class="fc-desc">Actual <strong>HTTP API call</strong> করে। শুধু raw data নিয়ে কাজ — error handle বা business logic নেই।</p>
+          <div class="ct-list">
+            <div class="ct-row"><span class="ct-key">abstract interface class</span><div class="ct-val">Method signature declare করে — <code>login()</code>, <code>logout()</code>, <code>register()</code>।</div></div>
+            <div class="ct-row"><span class="ct-key">Impl class</span><div class="ct-val">Dio দিয়ে actual HTTP POST/GET। Success হলে <code>UserModel</code>, fail হলে <code>ServerException</code> throw।</div></div>
+          </div>
+          <div class="code-block" data-lang="dart">
+            <pre><span class="kw">abstract interface class</span> <span class="cls">AuthRemoteDataSource</span> <span class="pn">{</span>
+  <span class="tp">Future</span><span class="pn">&lt;</span><span class="cls">UserModel</span><span class="pn">&gt;</span> <span class="fn">login</span><span class="pn">(</span><span class="tp">String</span> email<span class="pn">,</span> <span class="tp">String</span> password<span class="pn">);</span>
+  <span class="tp">Future</span><span class="pn">&lt;</span><span class="tp">void</span><span class="pn">&gt;</span>       <span class="fn">logout</span><span class="pn">();</span>
+<span class="pn">}</span>
+
+<span class="kw">class</span> <span class="cls">AuthRemoteDataSourceImpl</span> <span class="kw">implements</span> <span class="cls">AuthRemoteDataSource</span> <span class="pn">{</span>
+  <span class="cls">AuthRemoteDataSourceImpl</span><span class="pn">({</span><span class="kw">required this</span><span class="pn">.</span>dio<span class="pn">});</span>
+  <span class="kw">final</span> <span class="cls">Dio</span> dio<span class="pn">;</span>
+
+  <span class="ann">@override</span>
+  <span class="tp">Future</span><span class="pn">&lt;</span><span class="cls">UserModel</span><span class="pn">&gt;</span> <span class="fn">login</span><span class="pn">(</span><span class="tp">String</span> e<span class="pn">,</span> <span class="tp">String</span> p<span class="pn">)</span> <span class="kw">async</span> <span class="pn">{</span>
+    <span class="kw">try</span> <span class="pn">{</span>
+      <span class="kw">final</span> res <span class="op">=</span> <span class="kw">await</span> dio<span class="pn">.</span><span class="fn">post</span><span class="pn">(</span><span class="str">'/auth/login'</span><span class="pn">,</span>
+        data<span class="pn">: {</span><span class="str">'email'</span><span class="pn">:</span> e<span class="pn">,</span> <span class="str">'password'</span><span class="pn">:</span> p<span class="pn">});</span>
+      <span class="kw">return</span> <span class="cls">UserModel</span><span class="pn">.</span><span class="fn">fromJson</span><span class="pn">(</span>res<span class="pn">.</span>data<span class="pn">[</span><span class="str">'user'</span><span class="pn">]);</span>
+    <span class="pn">}</span> <span class="kw">on</span> <span class="cls">DioException</span> <span class="kw">catch</span> <span class="pn">(</span>e<span class="pn">) {</span>
+      <span class="kw">throw</span> <span class="cls">ServerException</span><span class="pn">(</span>message<span class="pn">:</span> e<span class="pn">.</span>message <span class="op">??</span> <span class="str">'Error'</span><span class="pn">,</span>
+        statusCode<span class="pn">:</span> e<span class="pn">.</span>response?<span class="pn">.</span>statusCode <span class="op">??</span> <span class="num">500</span><span class="pn">);</span>
+    <span class="pn">}</span>
+  <span class="pn">}</span>
+<span class="pn">}</span></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="file-card" style="margin-bottom:0">
+        <div class="fc-head">
+          <span class="fc-badge b-dart">Dart</span>
+          <span class="fc-name">auth_local_data_source.dart</span>
+          <span class="fc-short">Hive / SharedPrefs — local storage</span>
+        </div>
+        <div class="fc-body">
+          <div class="ct-list">
+            <div class="ct-row"><span class="ct-key">saveToken(String)</span><div class="ct-val">Login সফল হলে <strong>JWT token</strong> local এ save করে।</div></div>
+            <div class="ct-row"><span class="ct-key">getToken()</span><div class="ct-val">Saved token return করে — header এ লাগানোর জন্য।</div></div>
+            <div class="ct-row"><span class="ct-key">saveUser(UserModel)</span><div class="ct-val">User এর data local এ <strong>cache</strong> করে — offline access এর জন্য।</div></div>
+            <div class="ct-row"><span class="ct-key">clearAll()</span><div class="ct-val">Logout এ সব local data <strong>মুছে ফেলে</strong>।</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="file-card">
+    <div class="fc-head">
+      <span class="fc-badge b-dart">Dart</span>
+      <span class="fc-name">auth_repository_impl.dart</span>
+      <span class="fc-short">Domain এর Repository contract implement করে</span>
+    </div>
+    <div class="fc-body">
+      <p class="fc-desc">Domain layer এর abstract <code>AuthRepository</code> কে এখানে <strong>implement</strong> করা হয়। DataSource call করে, Exception ধরে, <code>Either&lt;Failure, Entity&gt;</code> return করে।</p>
+      <div class="ct-list">
+        <div class="ct-row"><span class="ct-key">networkInfo.isConnected</span><div class="ct-val">API call এর আগে internet চেক। না থাকলে তৎক্ষণাৎ <code>Left(NetworkFailure())</code>।</div></div>
+        <div class="ct-row"><span class="ct-key">try-catch block</span><div class="ct-val"><code>ServerException</code> ধরে → <code>Left(ServerFailure(...))</code> return।</div></div>
+        <div class="ct-row"><span class="ct-key">Right(userModel)</span><div class="ct-val">সব ঠিক হলে <code>Right(userModel)</code> — entity হিসেবে।</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DOMAIN LAYER ══ -->
+<div id="domain-layer" class="section">
+  <div class="section-head">
+    <div class="s-icon blue">🧠</div>
+    <div>
+      <div class="s-title">features/auth/domain/</div>
+      <span class="s-path">lib/features/auth/domain/</span>
+    </div>
+  </div>
+  <p class="s-desc">Domain layer হলো অ্যাপের <strong>হৃদয়</strong>। এখানে <strong>কোনো Flutter package নেই</strong> — শুধু pure Dart। যেকোনো platform এ ব্যবহার করা যায়।</p>
+
+  <div class="folder-group">
+    <div class="fg-head">
+      <div class="fg-icon">📂</div>
+      <div class="fg-name">entities/</div>
+      <div class="fg-desc">— Pure business data class</div>
+    </div>
+    <div class="fg-body">
+      <div class="file-card" style="margin-bottom:0">
+        <div class="fc-head">
+          <span class="fc-badge b-dart">Dart</span>
+          <span class="fc-name">user_entity.dart</span>
+          <span class="fc-short">User এর business representation</span>
+        </div>
+        <div class="fc-body">
+          <p class="fc-desc">Entity তে শুধু <strong>business-relevant field</strong> থাকে। কোনো <code>fromJson</code>, <code>toJson</code> নেই — সেটা Model এর কাজ।</p>
+          <div class="ct-list">
+            <div class="ct-row"><span class="ct-key">id, name, email, avatarUrl</span><div class="ct-val">User এর মূল তথ্য। <strong>Immutable</strong> — final field।</div></div>
+            <div class="ct-row"><span class="ct-key">extends Equatable</span><div class="ct-val">দুটো Entity তুলনা করতে। BLoC এ state compare করার জন্য দরকার।</div></div>
+            <div class="ct-row"><span class="ct-key">get props</span><div class="ct-val">কোন field দিয়ে equality check হবে তার list।</div></div>
+          </div>
+          <div class="code-block" data-lang="dart">
+            <pre><span class="kw">class</span> <span class="cls">UserEntity</span> <span class="kw">extends</span> <span class="cls">Equatable</span> <span class="pn">{</span>
+  <span class="kw">const</span> <span class="cls">UserEntity</span><span class="pn">({</span>
+    <span class="kw">required this</span><span class="pn">.</span>id<span class="pn">,</span>    <span class="kw">required this</span><span class="pn">.</span>name<span class="pn">,</span>
+    <span class="kw">required this</span><span class="pn">.</span>email<span class="pn">,</span> <span class="kw">this</span><span class="pn">.</span>avatarUrl<span class="pn">,</span>
+  <span class="pn">});</span>
+
+  <span class="kw">final</span> <span class="tp">String</span>  id<span class="pn">;</span>
+  <span class="kw">final</span> <span class="tp">String</span>  name<span class="pn">;</span>
+  <span class="kw">final</span> <span class="tp">String</span>  email<span class="pn">;</span>
+  <span class="kw">final</span> <span class="tp">String</span>? avatarUrl<span class="pn">;</span>
+
+  <span class="ann">@override</span>
+  <span class="tp">List</span><span class="pn">&lt;</span><span class="tp">Object</span>?<span class="pn">&gt;</span> <span class="kw">get</span> props <span class="op">=></span> <span class="pn">[</span>id<span class="pn">,</span> name<span class="pn">,</span> email<span class="pn">,</span> avatarUrl<span class="pn">];</span>
+<span class="pn">}</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="folder-group">
+    <div class="fg-head">
+      <div class="fg-icon">📂</div>
+      <div class="fg-name">repositories/</div>
+      <div class="fg-desc">— Contract (abstract interface)</div>
+    </div>
+    <div class="fg-body">
+      <div class="file-card" style="margin-bottom:0">
+        <div class="fc-head">
+          <span class="fc-badge b-dart">Dart</span>
+          <span class="fc-name">auth_repository.dart</span>
+          <span class="fc-short">শুধু কী করবে, কীভাবে না</span>
+        </div>
+        <div class="fc-body">
+          <p class="fc-desc">শুধু <strong>abstract class</strong> — কোনো implementation নেই। Domain বলে "আমার এই কাজগুলো করতে হবে", কীভাবে হবে সেটা data layer এর দায়িত্ব।</p>
+          <div class="code-block" data-lang="dart">
+            <pre><span class="kw">abstract class</span> <span class="cls">AuthRepository</span> <span class="pn">{</span>
+  <span class="tp">Future</span><span class="pn">&lt;</span><span class="cls">Either</span><span class="pn">&lt;</span><span class="tp">Failure</span><span class="pn">,</span> <span class="cls">UserEntity</span><span class="pn">&gt;&gt;</span> <span class="fn">login</span><span class="pn">({</span>
+    <span class="kw">required</span> <span class="tp">String</span> email<span class="pn">,</span>
+    <span class="kw">required</span> <span class="tp">String</span> password<span class="pn">,</span>
+  <span class="pn">});</span>
+  <span class="tp">Future</span><span class="pn">&lt;</span><span class="cls">Either</span><span class="pn">&lt;</span><span class="tp">Failure</span><span class="pn">,</span> <span class="tp">void</span><span class="pn">&gt;&gt;</span>       <span class="fn">logout</span><span class="pn">();</span>
+  <span class="tp">Future</span><span class="pn">&lt;</span><span class="cls">Either</span><span class="pn">&lt;</span><span class="tp">Failure</span><span class="pn">,</span> <span class="cls">UserEntity</span><span class="pn">&gt;&gt;</span> <span class="fn">getCurrentUser</span><span class="pn">();</span>
+<span class="pn">}</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="folder-group">
+    <div class="fg-head">
+      <div class="fg-icon">📂</div>
+      <div class="fg-name">usecases/</div>
+      <div class="fg-desc">— একটি কাজ = একটি class</div>
+    </div>
+    <div class="fg-body">
+      <div class="file-card" style="margin-bottom:0">
+        <div class="fc-head">
+          <span class="fc-badge b-dart">Dart</span>
+          <span class="fc-name">login_usecase.dart</span>
+          <span class="fc-short">Login এর পুরো business logic</span>
+        </div>
+        <div class="fc-body">
+          <div class="ct-list">
+            <div class="ct-row"><span class="ct-key">LoginParams class</span><div class="ct-val">Input — <code>email</code> ও <code>password</code>। Equatable extend করে।</div></div>
+            <div class="ct-row"><span class="ct-key">call(LoginParams)</span><div class="ct-val">Repository এর <code>login()</code> call করে result return করে। BLoC এই method চালায়।</div></div>
+          </div>
+          <div class="code-block" data-lang="dart">
+            <pre><span class="kw">class</span> <span class="cls">LoginParams</span> <span class="kw">extends</span> <span class="cls">Equatable</span> <span class="pn">{</span>
+  <span class="kw">const</span> <span class="cls">LoginParams</span><span class="pn">({</span><span class="kw">required this</span><span class="pn">.</span>email<span class="pn">,</span> <span class="kw">required this</span><span class="pn">.</span>password<span class="pn">});</span>
+  <span class="kw">final</span> <span class="tp">String</span> email<span class="pn">,</span> password<span class="pn">;</span>
+  <span class="ann">@override</span> <span class="tp">List</span> <span class="kw">get</span> props <span class="op">=></span> <span class="pn">[</span>email<span class="pn">,</span> password<span class="pn">];</span>
+<span class="pn">}</span>
+
+<span class="kw">class</span> <span class="cls">LoginUseCase</span> <span class="kw">extends</span> <span class="cls">UseCase</span><span class="pn">&lt;</span><span class="cls">UserEntity</span><span class="pn">,</span> <span class="cls">LoginParams</span><span class="pn">&gt; {</span>
+  <span class="kw">const</span> <span class="cls">LoginUseCase</span><span class="pn">(</span><span class="kw">this</span><span class="pn">.</span>repository<span class="pn">);</span>
+  <span class="kw">final</span> <span class="cls">AuthRepository</span> repository<span class="pn">;</span>
+
+  <span class="ann">@override</span>
+  <span class="tp">Future</span><span class="pn">&lt;</span><span class="cls">Either</span><span class="pn">&lt;</span><span class="tp">Failure</span><span class="pn">,</span> <span class="cls">UserEntity</span><span class="pn">&gt;&gt;</span> <span class="fn">call</span><span class="pn">(</span><span class="cls">LoginParams</span> p<span class="pn">)</span> <span class="op">=></span>
+    repository<span class="pn">.</span><span class="fn">login</span><span class="pn">(</span>email<span class="pn">:</span> p<span class="pn">.</span>email<span class="pn">,</span> password<span class="pn">:</span> p<span class="pn">.</span>password<span class="pn">);</span>
+<span class="pn">}</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PRESENTATION LAYER ══ -->
+<div id="presentation-layer" class="section">
+  <div class="section-head">
+    <div class="s-icon mauve">🖼️</div>
+    <div>
+      <div class="s-title">features/auth/presentation/</div>
+      <span class="s-path">lib/features/auth/presentation/</span>
+    </div>
+  </div>
+  <p class="s-desc">User যা দেখেন সেই অংশ। <strong>BLoC</strong> state manage করে, <strong>Page</strong> screen তৈরি করে, <strong>Widget</strong> ছোট reusable UI component।</p>
+
+  <div class="folder-group">
+    <div class="fg-head">
+      <div class="fg-icon">📂</div>
+      <div class="fg-name">bloc/</div>
+      <div class="fg-desc">— Event → BLoC → State</div>
+    </div>
+    <div class="fg-body">
+      <div class="file-card" style="margin-bottom:8px">
+        <div class="fc-head">
+          <span class="fc-badge b-dart">Dart</span>
+          <span class="fc-name">auth_event.dart</span>
+          <span class="fc-short">User এর action = Event</span>
+        </div>
+        <div class="fc-body">
+          <div class="ct-list">
+            <div class="ct-row"><span class="ct-key">LoginSubmitted</span><div class="ct-val">Login button চাপলে — <code>email</code> ও <code>password</code> সাথে নিয়ে আসে।</div></div>
+            <div class="ct-row"><span class="ct-key">LogoutRequested</span><div class="ct-val">Logout চাইলে — কোনো data লাগে না।</div></div>
+            <div class="ct-row"><span class="ct-key">AuthCheckRequested</span><div class="ct-val">App খুললে user আগে থেকে login আছে কিনা চেক।</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="file-card" style="margin-bottom:8px">
+        <div class="fc-head">
+          <span class="fc-badge b-dart">Dart</span>
+          <span class="fc-name">auth_state.dart</span>
+          <span class="fc-short">UI এর বর্তমান অবস্থা</span>
+        </div>
+        <div class="fc-body">
+          <div class="ct-list">
+            <div class="ct-row"><span class="ct-key">AuthInitial</span><div class="ct-val">শুরুর অবস্থা — কিছু হয়নি।</div></div>
+            <div class="ct-row"><span class="ct-key">AuthLoading</span><div class="ct-val">API call চলছে — <strong>Loading spinner</strong> দেখাও।</div></div>
+            <div class="ct-row"><span class="ct-key">AuthAuthenticated</span><div class="ct-val">Login সফল — <code>UserEntity</code> সাথে। Home page এ যাও।</div></div>
+            <div class="ct-row"><span class="ct-key">AuthUnauthenticated</span><div class="ct-val">Logout হয়েছে — Login page এ যাও।</div></div>
+            <div class="ct-row"><span class="ct-key">AuthError</span><div class="ct-val">ভুল হয়েছে — <code>message</code> সহ। Error দেখাও।</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="file-card" style="margin-bottom:0">
+        <div class="fc-head">
+          <span class="fc-badge b-dart">Dart</span>
+          <span class="fc-name">auth_bloc.dart</span>
+          <span class="fc-short">Event নেয়, UseCase চালায়, State emit করে</span>
+        </div>
+        <div class="fc-body">
+          <div class="code-block" data-lang="dart">
+            <pre><span class="kw">class</span> <span class="cls">AuthBloc</span> <span class="kw">extends</span> <span class="cls">Bloc</span><span class="pn">&lt;</span><span class="cls">AuthEvent</span><span class="pn">,</span> <span class="cls">AuthState</span><span class="pn">&gt; {</span>
+  <span class="cls">AuthBloc</span><span class="pn">({</span><span class="kw">required this</span><span class="pn">.</span>loginUseCase<span class="pn">})</span>
+      <span class="pn">:</span> <span class="kw">super</span><span class="pn">(</span><span class="kw">const</span> <span class="cls">AuthInitial</span><span class="pn">()) {</span>
+    <span class="fn">on</span><span class="pn">&lt;</span><span class="cls">LoginSubmitted</span><span class="pn">&gt;(</span>_onLoginSubmitted<span class="pn">);</span>
+  <span class="pn">}</span>
+
+  <span class="kw">final</span> <span class="cls">LoginUseCase</span> loginUseCase<span class="pn">;</span>
+
+  <span class="tp">Future</span><span class="pn">&lt;</span><span class="tp">void</span><span class="pn">&gt;</span> <span class="fn">_onLoginSubmitted</span><span class="pn">(</span>
+    <span class="cls">LoginSubmitted</span> event<span class="pn">,</span> <span class="cls">Emitter</span> emit<span class="pn">,</span>
+  <span class="pn">)</span> <span class="kw">async</span> <span class="pn">{</span>
+    emit<span class="pn">(</span><span class="kw">const</span> <span class="cls">AuthLoading</span><span class="pn">());</span>  <span class="cm">// loading দেখাও</span>
+
+    <span class="kw">final</span> result <span class="op">=</span> <span class="kw">await</span> <span class="fn">loginUseCase</span><span class="pn">(</span><span class="cls">LoginParams</span><span class="pn">(</span>
+      email<span class="pn">:</span> event<span class="pn">.</span>email<span class="pn">,</span> password<span class="pn">:</span> event<span class="pn">.</span>password<span class="pn">,</span>
+    <span class="pn">));</span>
+
+    result<span class="pn">.</span><span class="fn">fold</span><span class="pn">(</span>
+      <span class="pn">(</span>failure<span class="pn">)</span> <span class="op">=></span> emit<span class="pn">(</span><span class="cls">AuthError</span><span class="pn">(</span>failure<span class="pn">.</span>message<span class="pn">)),</span>  <span class="cm">// Left = error</span>
+      <span class="pn">(</span>user<span class="pn">)</span>    <span class="op">=></span> emit<span class="pn">(</span><span class="cls">AuthAuthenticated</span><span class="pn">(</span>user<span class="pn">)),</span>     <span class="cm">// Right = সফল</span>
+    <span class="pn">);</span>
+  <span class="pn">}</span>
+<span class="pn">}</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="folder-group">
+    <div class="fg-head">
+      <div class="fg-icon">📂</div>
+      <div class="fg-name">pages/</div>
+      <div class="fg-desc">— Full screen Widget</div>
+    </div>
+    <div class="fg-body">
+      <div class="file-card" style="margin-bottom:0">
+        <div class="fc-head">
+          <span class="fc-badge b-dart">Dart</span>
+          <span class="fc-name">login_page.dart</span>
+          <span class="fc-short">Login এর পুরো screen</span>
+        </div>
+        <div class="fc-body">
+          <div class="ct-list">
+            <div class="ct-row"><span class="ct-key">BlocProvider</span><div class="ct-val">এই screen এর জন্য <code>AuthBloc</code> তৈরি করে inject।</div></div>
+            <div class="ct-row"><span class="ct-key">BlocListener</span><div class="ct-val">State change এ <strong>navigation</strong> বা <strong>SnackBar</strong> — side effects।</div></div>
+            <div class="ct-row"><span class="ct-key">BlocBuilder</span><div class="ct-val">State অনুযায়ী UI — Loading হলে spinner, Error হলে message, Success হলে navigate।</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SHARED ══ -->
+<div id="shared" class="section">
+  <div class="section-head">
+    <div class="s-icon teal">🔗</div>
+    <div>
+      <div class="s-title">lib/shared/</div>
+      <span class="s-path">lib/shared/</span>
+    </div>
+  </div>
+  <p class="s-desc"><strong>একাধিক feature</strong> যে Widget বা utility ব্যবহার করে সেগুলো এখানে। Feature এর নিজস্ব widget আলাদা।</p>
+
+  <div class="file-card">
+    <div class="fc-head">
+      <span class="fc-badge b-dart">Dart</span>
+      <span class="fc-name">widgets/app_button.dart</span>
+      <span class="fc-short">Custom Button — সব feature এ ব্যবহার</span>
+    </div>
+    <div class="fc-body">
+      <div class="ct-list">
+        <div class="ct-row"><span class="ct-key">label (required)</span><div class="ct-val">Button এর লেখা।</div></div>
+        <div class="ct-row"><span class="ct-key">onPressed</span><div class="ct-val">Click করলে কী হবে। null হলে button disabled।</div></div>
+        <div class="ct-row"><span class="ct-key">isLoading</span><div class="ct-val">true হলে text এর বদলে <strong>CircularProgressIndicator</strong>। Click করা যায় না।</div></div>
+        <div class="ct-row"><span class="ct-key">variant</span><div class="ct-val"><code>filled</code> (ভরা) বা <code>outlined</code> (outline) style।</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="file-card">
+    <div class="fc-head">
+      <span class="fc-badge b-dart">Dart</span>
+      <span class="fc-name">extensions/context_ext.dart</span>
+      <span class="fc-short">BuildContext shortcut</span>
+    </div>
+    <div class="fc-body">
+      <div class="code-block" data-lang="dart">
+        <pre><span class="kw">extension</span> <span class="cls">ContextExt</span> <span class="kw">on</span> <span class="cls">BuildContext</span> <span class="pn">{</span>
+  <span class="cm">// Theme.of(context) → context.theme</span>
+  <span class="cls">ThemeData</span>  <span class="kw">get</span> theme        <span class="op">=></span> <span class="cls">Theme</span><span class="pn">.</span><span class="fn">of</span><span class="pn">(</span><span class="kw">this</span><span class="pn">);</span>
+  <span class="tp">double</span>     <span class="kw">get</span> screenWidth  <span class="op">=></span> <span class="cls">MediaQuery</span><span class="pn">.</span><span class="fn">of</span><span class="pn">(</span><span class="kw">this</span><span class="pn">).</span>size<span class="pn">.</span>width<span class="pn">;</span>
+  <span class="tp">double</span>     <span class="kw">get</span> screenHeight <span class="op">=></span> <span class="cls">MediaQuery</span><span class="pn">.</span><span class="fn">of</span><span class="pn">(</span><span class="kw">this</span><span class="pn">).</span>size<span class="pn">.</span>height<span class="pn">;</span>
+  <span class="tp">bool</span>       <span class="kw">get</span> isDark       <span class="op">=></span> theme<span class="pn">.</span>brightness <span class="op">==</span> <span class="cls">Brightness</span><span class="pn">.</span>dark<span class="pn">;</span>
+
+  <span class="cm">// context.showSnack('message')</span>
+  <span class="tp">void</span> <span class="fn">showSnack</span><span class="pn">(</span><span class="tp">String</span> msg<span class="pn">,</span> <span class="pn">{</span><span class="tp">bool</span> isError <span class="op">=</span> <span class="kw">false</span><span class="pn">})</span> <span class="op">=></span>
+    <span class="cls">ScaffoldMessenger</span><span class="pn">.</span><span class="fn">of</span><span class="pn">(</span><span class="kw">this</span><span class="pn">)</span>
+      <span class="pn">..</span><span class="fn">hideCurrentSnackBar</span><span class="pn">()</span>
+      <span class="pn">..</span><span class="fn">showSnackBar</span><span class="pn">(</span><span class="cls">SnackBar</span><span class="pn">(</span>
+        content<span class="pn">:</span> <span class="cls">Text</span><span class="pn">(</span>msg<span class="pn">),</span>
+        backgroundColor<span class="pn">:</span> isError <span class="op">?</span> <span class="cls">AppColors</span><span class="pn">.</span>error <span class="op">:</span> <span class="kw">null</span><span class="pn">,</span>
+      <span class="pn">));</span>
+<span class="pn">}</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ROOT FILES ══ -->
+<div id="root" class="section">
+  <div class="section-head">
+    <div class="s-icon" style="background:rgba(127,132,156,0.08);border:1px solid rgba(127,132,156,0.2)">📋</div>
+    <div>
+      <div class="s-title">Root Files</div>
+      <span class="s-path">my_flutter_app/</span>
+    </div>
+  </div>
+
+  <div class="file-card">
+    <div class="fc-head">
+      <span class="fc-badge b-dart">Dart</span>
+      <span class="fc-name">lib/main.dart</span>
+      <span class="fc-short">অ্যাপের entry point</span>
+    </div>
+    <div class="fc-body">
+      <div class="ct-list">
+        <div class="ct-row"><span class="ct-key">WidgetsFlutterBinding</span><div class="ct-val">Flutter engine ready করে।</div></div>
+        <div class="ct-row"><span class="ct-key">await di.init()</span><div class="ct-val">সব dependency register।</div></div>
+        <div class="ct-row"><span class="ct-key">await Hive.initFlutter()</span><div class="ct-val">Local database initialize।</div></div>
+        <div class="ct-row"><span class="ct-key">runApp(MyApp())</span><div class="ct-val">অ্যাপ চালু।</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="file-card">
+    <div class="fc-head">
+      <span class="fc-badge b-dart">Dart</span>
+      <span class="fc-name">lib/app.dart</span>
+      <span class="fc-short">MaterialApp setup</span>
+    </div>
+    <div class="fc-body">
+      <div class="ct-list">
+        <div class="ct-row"><span class="ct-key">MaterialApp.router</span><div class="ct-val">go_router দিয়ে navigation।</div></div>
+        <div class="ct-row"><span class="ct-key">theme / darkTheme</span><div class="ct-val">AppTheme.light ও AppTheme.dark।</div></div>
+        <div class="ct-row"><span class="ct-key">MultiBlocProvider</span><div class="ct-val">Global BLoC — ThemeBloc, AuthBloc ইত্যাদি এখানে provide।</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="file-card">
+    <div class="fc-head">
+      <span class="fc-badge b-yaml">YAML</span>
+      <span class="fc-name">pubspec.yaml</span>
+      <span class="fc-short">Package ও asset তালিকা</span>
+    </div>
+    <div class="fc-body">
+      <div class="ct-list">
+        <div class="ct-row"><span class="ct-key">dependencies:</span><div class="ct-val">Production এ দরকারি — flutter_bloc, dio, get_it, go_router, dartz, hive, equatable।</div></div>
+        <div class="ct-row"><span class="ct-key">dev_dependencies:</span><div class="ct-val">Development এ — mocktail, build_runner, freezed, json_serializable।</div></div>
+        <div class="ct-row"><span class="ct-key">flutter → assets:</span><div class="ct-val"><code>assets/images/</code>, <code>assets/fonts/</code> — এখানে declare না করলে কিছু কাজ করবে না।</div></div>
+        <div class="ct-row"><span class="ct-key">flutter → fonts:</span><div class="ct-val">Custom font এর path ও weight।</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="file-card">
+    <div class="fc-head">
+      <span class="fc-badge b-yaml">YAML</span>
+      <span class="fc-name">analysis_options.yaml</span>
+      <span class="fc-short">Code quality rules</span>
+    </div>
+    <div class="fc-body">
+      <p class="fc-desc">Dart analyzer কোন rules follow করবে তা বলে। <code>very_good_analysis</code> সবচেয়ে strict — professional project এ recommended।</p>
+      <div class="ct-list">
+        <div class="ct-row"><span class="ct-key">include: flutter_lints</span><div class="ct-val">Flutter team এর recommended base rules।</div></div>
+        <div class="ct-row"><span class="ct-key">prefer_const_constructors</span><div class="ct-val">Performance এর জন্য — const ব্যবহারে বাধ্য করে।</div></div>
+        <div class="ct-row"><span class="ct-key">avoid_print</span><div class="ct-val">Production এ print ব্যবহার নিষিদ্ধ — debugPrint ব্যবহার করতে হবে।</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- main-inner -->
+</main>
+</div><!-- layout -->
+
+<script>
+const sections = document.querySelectorAll('[id]');
+const navItems = document.querySelectorAll('.nav-item');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navItems.forEach(n => n.classList.remove('active'));
+      const a = document.querySelector(`.nav-item[href="#${e.target.id}"]`);
+      if (a) a.classList.add('active');
+    }
+  });
+}, { threshold: 0.25, rootMargin: '-10% 0px -60% 0px' });
+
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

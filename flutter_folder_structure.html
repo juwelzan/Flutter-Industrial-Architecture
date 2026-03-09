@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flutter Industrial Folder Structure</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #0f1117;
+    --surface2: #161b25;
+    --border: #1e2738;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --accent4: #f59e0b;
+    --accent5: #ef4444;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #334155;
+    --flutter-blue: #0553b1;
+    --flutter-light: #54c5f8;
+    --glow: 0 0 20px rgba(0,212,255,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    padding: 40px 20px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 20%, rgba(0,212,255,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(124,58,237,0.05) 0%, transparent 60%),
+      repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(255,255,255,0.01) 40px, rgba(255,255,255,0.01) 41px),
+      repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(255,255,255,0.01) 40px, rgba(255,255,255,0.01) 41px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 0;
+    width: 200px; height: 1px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+
+  .flutter-logo {
+    width: 56px; height: 56px;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .flutter-logo svg { width: 100%; height: 100%; }
+
+  .header-text h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 28px;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, var(--accent), var(--flutter-light), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .header-text p {
+    color: var(--text-muted);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .badge {
+    margin-left: auto;
+    background: linear-gradient(135deg, rgba(0,212,255,0.1), rgba(124,58,237,0.1));
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* Main grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* File tree panel */
+  .tree-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    position: sticky;
+    top: 20px;
+  }
+
+  .panel-header {
+    background: var(--surface2);
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-header .dots {
+    display: flex; gap: 6px;
+  }
+
+  .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+
+  .dot.red { background: #ef4444; }
+  .dot.yellow { background: #f59e0b; }
+  .dot.green { background: #10b981; }
+
+  .panel-title {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-left: 8px;
+  }
+
+  .tree {
+    padding: 16px 0;
+    font-size: 12.5px;
+    line-height: 1;
+  }
+
+  .tree-item {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 4px 0;
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+  }
+
+  .tree-item:hover { background: rgba(255,255,255,0.03); }
+  .tree-item.active { background: rgba(0,212,255,0.06); }
+  .tree-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--accent);
+  }
+
+  .indent { display: inline-block; }
+
+  .tree-icon {
+    width: 16px;
+    text-align: center;
+    margin-right: 6px;
+    flex-shrink: 0;
+  }
+
+  .tree-name {
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .tree-name.folder { color: var(--accent4); font-weight: 500; }
+  .tree-name.dart { color: var(--flutter-light); }
+  .tree-name.config { color: var(--accent3); }
+  .tree-name.yaml { color: #fb923c; }
+  .tree-name.root { color: var(--text); font-weight: 600; }
+  .tree-name.muted { color: var(--text-muted); }
+
+  .tag {
+    margin-left: auto;
+    margin-right: 14px;
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .tag.core { background: rgba(0,212,255,0.1); color: var(--accent); border: 1px solid rgba(0,212,255,0.2); }
+  .tag.ui { background: rgba(124,58,237,0.12); color: #a78bfa; border: 1px solid rgba(124,58,237,0.2); }
+  .tag.data { background: rgba(16,185,129,0.1); color: var(--accent3); border: 1px solid rgba(16,185,129,0.2); }
+  .tag.feature { background: rgba(245,158,11,0.1); color: var(--accent4); border: 1px solid rgba(245,158,11,0.2); }
+
+  /* Right panel */
+  .right-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Architecture card */
+  .arch-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .arch-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .arch-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.5px;
+  }
+
+  .arch-badge {
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .arch-badge.clean { background: rgba(0,212,255,0.1); color: var(--accent); border: 1px solid rgba(0,212,255,0.15); }
+  .arch-badge.bloc { background: rgba(124,58,237,0.1); color: #a78bfa; border: 1px solid rgba(124,58,237,0.15); }
+
+  /* Layer diagram */
+  .layers {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .layer {
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .layer::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+  }
+
+  .layer-presentation { background: rgba(124,58,237,0.08); border: 1px solid rgba(124,58,237,0.15); }
+  .layer-presentation::before { background: var(--accent2); }
+
+  .layer-domain { background: rgba(0,212,255,0.06); border: 1px solid rgba(0,212,255,0.12); }
+  .layer-domain::before { background: var(--accent); }
+
+  .layer-data { background: rgba(16,185,129,0.07); border: 1px solid rgba(16,185,129,0.12); }
+  .layer-data::before { background: var(--accent3); }
+
+  .layer-core { background: rgba(245,158,11,0.07); border: 1px solid rgba(245,158,11,0.12); }
+  .layer-core::before { background: var(--accent4); }
+
+  .layer-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  .layer-items {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .layer-item {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.05);
+    color: var(--text-muted);
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .layer-arrow {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 14px;
+    padding: 2px 0;
+  }
+
+  /* Feature modules grid */
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding: 20px;
+  }
+
+  .module-card {
+    border-radius: 8px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .module-card::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 40px; height: 40px;
+    border-radius: 0 8px 0 40px;
+    opacity: 0.15;
+  }
+
+  .module-card.auth::after { background: var(--accent); }
+  .module-card.home::after { background: var(--accent2); }
+  .module-card.profile::after { background: var(--accent3); }
+  .module-card.settings::after { background: var(--accent4); }
+  .module-card.dashboard::after { background: #f472b6; }
+  .module-card.notifications::after { background: var(--accent5); }
+
+  .module-icon { font-size: 20px; margin-bottom: 8px; }
+  .module-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .module-files {
+    font-size: 10px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .module-files span {
+    display: block;
+  }
+
+  .module-files .file-dart { color: rgba(84,197,248,0.7); }
+  .module-files .file-bloc { color: rgba(167,139,250,0.7); }
+  .module-files .file-repo { color: rgba(16,185,129,0.7); }
+
+  /* Stats row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%; transform: translateX(-50%);
+    width: 60%; height: 1px;
+  }
+
+  .stat-card:nth-child(1)::before { background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .stat-card:nth-child(2)::before { background: linear-gradient(90deg, transparent, var(--accent2), transparent); }
+  .stat-card:nth-child(3)::before { background: linear-gradient(90deg, transparent, var(--accent3), transparent); }
+  .stat-card:nth-child(4)::before { background: linear-gradient(90deg, transparent, var(--accent4), transparent); }
+
+  .stat-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--flutter-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-card:nth-child(2) .stat-number {
+    background: linear-gradient(135deg, #a78bfa, var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  .stat-card:nth-child(3) .stat-number {
+    background: linear-gradient(135deg, var(--accent3), #34d399);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  .stat-card:nth-child(4) .stat-number {
+    background: linear-gradient(135deg, var(--accent4), #fbbf24);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* DI & routing info strip */
+  .info-strip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .info-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .info-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+
+  .info-text { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+  .info-text strong { color: var(--text); font-weight: 500; display: block; margin-bottom: 2px; }
+
+  .divider { width: 1px; height: 40px; background: var(--border); }
+
+  /* Annotation footer */
+  .footer {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-left {
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .tech-pills {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+
+  .tech-pill {
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    background: var(--surface2);
+  }
+
+  /* Line connector visual */
+  .connector-line {
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .connector-line::before {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 100%;
+    background: linear-gradient(to bottom, transparent, var(--border), transparent);
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .tree-panel { animation: fadeInUp 0.4s ease 0.1s both; }
+  .arch-card { animation: fadeInUp 0.4s ease 0.2s both; }
+  .stats-row { animation: fadeInUp 0.4s ease 0.3s both; }
+  .info-strip { animation: fadeInUp 0.4s ease 0.4s both; }
+
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  .active .tree-icon { animation: pulse-glow 2s ease infinite; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="flutter-logo">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 24L28 10h10L24 24l14 14H28L14 24z" fill="#54C5F8"/>
+        <path d="M28 38L24 34l4-4 8 8H28z" fill="#0553B1"/>
+        <path d="M24 34l4-4-4-4-4 4 4 4z" fill="#0468D7"/>
+      </svg>
+    </div>
+    <div class="header-text">
+      <h1>Flutter Industrial Architecture</h1>
+      <p>Clean Architecture · BLoC · Feature-First Structure</p>
+    </div>
+    <div class="badge">Production Ready</div>
+  </div>
+
+  <div class="main-grid">
+
+    <!-- File Tree -->
+    <div class="tree-panel">
+      <div class="panel-header">
+        <div class="dots">
+          <div class="dot red"></div>
+          <div class="dot yellow"></div>
+          <div class="dot green"></div>
+        </div>
+        <span class="panel-title">Project Explorer</span>
+      </div>
+
+      <div class="tree">
+
+        <!-- Root -->
+        <div class="tree-item" style="padding-left: 14px;">
+          <span class="tree-icon">📁</span>
+          <span class="tree-name root">my_flutter_app/</span>
+        </div>
+
+        <!-- android / ios / web -->
+        <div class="tree-item" style="padding-left: 30px;">
+          <span class="tree-icon" style="color:#64748b">📂</span>
+          <span class="tree-name muted">android/</span>
+        </div>
+        <div class="tree-item" style="padding-left: 30px;">
+          <span class="tree-icon" style="color:#64748b">📂</span>
+          <span class="tree-name muted">ios/</span>
+        </div>
+        <div class="tree-item" style="padding-left: 30px;">
+          <span class="tree-icon" style="color:#64748b">📂</span>
+          <span class="tree-name muted">assets/</span>
+        </div>
+
+        <!-- lib -->
+        <div class="tree-item active" style="padding-left: 30px;">
+          <span class="tree-icon">📂</span>
+          <span class="tree-name folder">lib/</span>
+          <span class="tag core">CORE</span>
+        </div>
+
+        <!-- main.dart -->
+        <div class="tree-item" style="padding-left: 48px;">
+          <span class="tree-icon">🎯</span>
+          <span class="tree-name dart">main.dart</span>
+        </div>
+        <div class="tree-item" style="padding-left: 48px;">
+          <span class="tree-icon">⚙️</span>
+          <span class="tree-name dart">app.dart</span>
+        </div>
+
+        <!-- core -->
+        <div class="tree-item" style="padding-left: 48px;">
+          <span class="tree-icon">📂</span>
+          <span class="tree-name folder">core/</span>
+        </div>
+        <div class="tree-item" style="padding-left: 64px;">
+          <span class="tree-icon">📂</span>
+          <span class="tree-name folder">constants/</span>
+        </div>
+        <div class="tree-item" style="padding-left: 80px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">app_colors.dart</span>
+        </div>
+        <div class="tree-item" style="padding-left: 80px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">app_strings.dart</span>
+        </div>
+        <div class="tree-item" style="padding-left: 64px;">
+          <span class="tree-icon">📂</span>
+          <span class="tree-name folder">errors/</span>
+        </div>
+        <div class="tree-item" style="padding-left: 80px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">failures.dart</span>
+        </div>
+        <div class="tree-item" style="padding-left: 64px;">
+          <span class="tree-icon">📂</span>
+          <span class="tree-name folder">network/</span>
+        </div>
+        <div class="tree-item" style="padding-left: 80px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">api_client.dart</span>
+        </div>
+        <div class="tree-item" style="padding-left: 80px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">network_info.dart</span>
+        </div>
+        <div class="tree-item" style="padding-left: 64px;">
+          <span class="tree-icon">📂</span>
+          <span class="tree-name folder">usecases/</span>
+        </div>
+        <div class="tree-item" style="padding-left: 80px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">usecase.dart</span>
+        </div>
+        <div class="tree-item" style="padding-left: 64px;">
+          <span class="tree-icon">📂</span>
+          <span class="tree-name folder">di/ <span style="color:#64748b; font-size:10px"># Injection</span></span>
+        </div>
+        <div class="tree-item" style="padding-left: 80px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">injection_container.dart</span>
+        </div>
+        <div class="tree-item" style="padding-left: 64px;">
+          <span class="tree-icon">📂</span>
+          <span class="tree-name folder">router/</span>
+        </div>
+        <div class="tree-item" style="padding-left: 80px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">app_router.dart</span>
+        </div>
+        <div class="tree-item" style="padding-left: 80px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">route_names.dart</span>
+        </div>
+        <div class="tree-item" style="padding-left: 64px;">
+          <span class="tree-icon">📂</span>
+          <span class="tree-name folder">theme/</span>
+        </div>
+        <div class="tree-item" style="padding-left: 80px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">app_theme.dart</span>
+        </div>
+        <div class="tree-item" style="padding-left: 80px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">text_styles.dart</span>
+        </div>
+
+        <!-- features -->
+        <div class="tree-item" style="padding-left: 48px;">
+          <span class="tree-icon">📂</span>
+          <span class="tree-name folder">features/</span>
+          <span class="tag feature">Features</span>
+        </div>
+
+        <!-- auth feature -->
+        <div class="tree-item" style="padding-left: 64px;">
+          <span class="tree-icon">📂</span>
+          <span class="tree-name folder">auth/</span>
+        </div>
+        <div class="tree-item" style="padding-left: 80px;">
+          <span class="tree-icon">📂</span>
+          <span class="tree-name folder">data/</span>
+          <span class="tag data">DATA</span>
+        </div>
+        <div class="tree-item" style="padding-left: 96px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">auth_repository_impl.dart</span>
+        </div>
+        <div class="tree-item" style="padding-left: 96px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">auth_remote_data_source.dart</span>
+        </div>
+        <div class="tree-item" style="padding-left: 96px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">user_model.dart</span>
+        </div>
+        <div class="tree-item" style="padding-left: 80px;">
+          <span class="tree-icon">📂</span>
+          <span class="tree-name folder">domain/</span>
+        </div>
+        <div class="tree-item" style="padding-left: 96px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">auth_repository.dart</span>
+        </div>
+        <div class="tree-item" style="padding-left: 96px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">login_usecase.dart</span>
+        </div>
+        <div class="tree-item" style="padding-left: 96px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">user_entity.dart</span>
+        </div>
+        <div class="tree-item" style="padding-left: 80px;">
+          <span class="tree-icon">📂</span>
+          <span class="tree-name folder">presentation/</span>
+          <span class="tag ui">UI</span>
+        </div>
+        <div class="tree-item" style="padding-left: 96px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">auth_bloc.dart</span>
+        </div>
+        <div class="tree-item" style="padding-left: 96px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">auth_event.dart</span>
+        </div>
+        <div class="tree-item" style="padding-left: 96px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">auth_state.dart</span>
+        </div>
+        <div class="tree-item" style="padding-left: 96px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">login_page.dart</span>
+        </div>
+
+        <!-- shared widgets -->
+        <div class="tree-item" style="padding-left: 48px;">
+          <span class="tree-icon">📂</span>
+          <span class="tree-name folder">shared/</span>
+        </div>
+        <div class="tree-item" style="padding-left: 64px;">
+          <span class="tree-icon">📂</span>
+          <span class="tree-name folder">widgets/</span>
+        </div>
+        <div class="tree-item" style="padding-left: 80px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">app_button.dart</span>
+        </div>
+        <div class="tree-item" style="padding-left: 80px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">loading_overlay.dart</span>
+        </div>
+        <div class="tree-item" style="padding-left: 64px;">
+          <span class="tree-icon">📂</span>
+          <span class="tree-name folder">extensions/</span>
+        </div>
+        <div class="tree-item" style="padding-left: 80px;">
+          <span class="tree-icon">📄</span>
+          <span class="tree-name dart">context_ext.dart</span>
+        </div>
+
+        <!-- pubspec -->
+        <div class="tree-item" style="padding-left: 30px;">
+          <span class="tree-icon">📋</span>
+          <span class="tree-name yaml">pubspec.yaml</span>
+        </div>
+        <div class="tree-item" style="padding-left: 30px;">
+          <span class="tree-icon">📋</span>
+          <span class="tree-name config">analysis_options.yaml</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Right side -->
+    <div class="right-panel">
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-number">3</div>
+          <div class="stat-label">Architecture Layers</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">6+</div>
+          <div class="stat-label">Feature Modules</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">BLoC</div>
+          <div class="stat-label">State Management</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">DI</div>
+          <div class="stat-label">Dependency Injection</div>
+        </div>
+      </div>
+
+      <!-- Architecture Layers -->
+      <div class="arch-card">
+        <div class="arch-header">
+          <span class="arch-title">Clean Architecture Layers</span>
+          <span class="arch-badge clean">Feature-First</span>
+        </div>
+        <div class="layers">
+          <div class="layer layer-presentation">
+            <span class="layer-name" style="color:#a78bfa">Presentation</span>
+            <div class="layer-items">
+              <span class="layer-item">Pages</span>
+              <span class="layer-item">Widgets</span>
+              <span class="layer-item">BLoC</span>
+              <span class="layer-item">Events</span>
+              <span class="layer-item">States</span>
+            </div>
+          </div>
+          <div class="layer-arrow">↓ depends on ↓</div>
+          <div class="layer layer-domain">
+            <span class="layer-name" style="color:var(--accent)">Domain</span>
+            <div class="layer-items">
+              <span class="layer-item">Entities</span>
+              <span class="layer-item">Repositories</span>
+              <span class="layer-item">Use Cases</span>
+            </div>
+          </div>
+          <div class="layer-arrow">↓ implements ↓</div>
+          <div class="layer layer-data">
+            <span class="layer-name" style="color:var(--accent3)">Data</span>
+            <div class="layer-items">
+              <span class="layer-item">Models</span>
+              <span class="layer-item">Repository Impl</span>
+              <span class="layer-item">Data Sources</span>
+              <span class="layer-item">DTOs</span>
+            </div>
+          </div>
+          <div class="layer-arrow">↓ powered by ↓</div>
+          <div class="layer layer-core">
+            <span class="layer-name" style="color:var(--accent4)">Core</span>
+            <div class="layer-items">
+              <span class="layer-item">Network</span>
+              <span class="layer-item">DI</span>
+              <span class="layer-item">Router</span>
+              <span class="layer-item">Theme</span>
+              <span class="layer-item">Constants</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature Modules -->
+      <div class="arch-card">
+        <div class="arch-header">
+          <span class="arch-title">Feature Modules</span>
+          <span class="arch-badge bloc">BLoC Pattern</span>
+        </div>
+        <div class="modules-grid">
+          <div class="module-card auth">
+            <div class="module-icon">🔐</div>
+            <div class="module-name">auth/</div>
+            <div class="module-files">
+              <span class="file-dart">login_page.dart</span>
+              <span class="file-bloc">auth_bloc.dart</span>
+              <span class="file-repo">auth_repository.dart</span>
+              <span class="file-dart">user_entity.dart</span>
+            </div>
+          </div>
+          <div class="module-card home">
+            <div class="module-icon">🏠</div>
+            <div class="module-name">home/</div>
+            <div class="module-files">
+              <span class="file-dart">home_page.dart</span>
+              <span class="file-bloc">home_bloc.dart</span>
+              <span class="file-repo">home_repository.dart</span>
+              <span class="file-dart">home_model.dart</span>
+            </div>
+          </div>
+          <div class="module-card profile">
+            <div class="module-icon">👤</div>
+            <div class="module-name">profile/</div>
+            <div class="module-files">
+              <span class="file-dart">profile_page.dart</span>
+              <span class="file-bloc">profile_bloc.dart</span>
+              <span class="file-repo">profile_repo.dart</span>
+              <span class="file-dart">profile_entity.dart</span>
+            </div>
+          </div>
+          <div class="module-card settings">
+            <div class="module-icon">⚙️</div>
+            <div class="module-name">settings/</div>
+            <div class="module-files">
+              <span class="file-dart">settings_page.dart</span>
+              <span class="file-bloc">settings_cubit.dart</span>
+              <span class="file-repo">settings_repo.dart</span>
+              <span class="file-dart">settings_entity.dart</span>
+            </div>
+          </div>
+          <div class="module-card dashboard">
+            <div class="module-icon">📊</div>
+            <div class="module-name">dashboard/</div>
+            <div class="module-files">
+              <span class="file-dart">dashboard_page.dart</span>
+              <span class="file-bloc">dashboard_bloc.dart</span>
+              <span class="file-repo">dashboard_repo.dart</span>
+              <span class="file-dart">chart_widget.dart</span>
+            </div>
+          </div>
+          <div class="module-card notifications">
+            <div class="module-icon">🔔</div>
+            <div class="module-name">notifications/</div>
+            <div class="module-files">
+              <span class="file-dart">notif_page.dart</span>
+              <span class="file-bloc">notif_bloc.dart</span>
+              <span class="file-repo">notif_repository.dart</span>
+              <span class="file-dart">notif_entity.dart</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tech info strip -->
+      <div class="info-strip">
+        <div class="info-item">
+          <div class="info-dot" style="background:var(--accent)"></div>
+          <div class="info-text">
+            <strong>State Management</strong>
+            flutter_bloc · equatable
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="info-item">
+          <div class="info-dot" style="background:var(--accent2)"></div>
+          <div class="info-text">
+            <strong>Dependency Injection</strong>
+            get_it · injectable
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="info-item">
+          <div class="info-dot" style="background:var(--accent3)"></div>
+          <div class="info-text">
+            <strong>Navigation</strong>
+            go_router · auto_route
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="info-item">
+          <div class="info-dot" style="background:var(--accent4)"></div>
+          <div class="info-text">
+            <strong>Network Layer</strong>
+            dio · retrofit · dartz
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="footer-left">
+      flutter_bloc &nbsp;·&nbsp; get_it &nbsp;·&nbsp; dio &nbsp;·&nbsp; go_router &nbsp;·&nbsp; dartz &nbsp;·&nbsp; freezed &nbsp;·&nbsp; hive &nbsp;·&nbsp; mocktail
+    </div>
+    <div class="tech-pills">
+      <span class="tech-pill">Clean Architecture</span>
+      <span class="tech-pill">SOLID Principles</span>
+      <span class="tech-pill">Test-Driven</span>
+      <span class="tech-pill">Scalable</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

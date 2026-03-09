@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flutter সম্পূর্ণ গাইড — Beginner to Advanced</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Fira+Code:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f1a;
+    --surface: #13162a;
+    --surface2: #1a1e35;
+    --border: #252a45;
+    --text: #e2e8f7;
+    --muted: #8892aa;
+    --accent1: #7c6af7;
+    --accent2: #f76a6a;
+    --accent3: #6af7c4;
+    --accent4: #f7c66a;
+    --accent5: #6ab5f7;
+
+    /* Syntax Colors */
+    --syn-keyword: #ff79c6;
+    --syn-type: #8be9fd;
+    --syn-string: #f1fa8c;
+    --syn-number: #bd93f9;
+    --syn-comment: #6272a4;
+    --syn-function: #50fa7b;
+    --syn-variable: #ffb86c;
+    --syn-operator: #ff79c6;
+    --syn-decorator: #ff6e6e;
+    --syn-class: #8be9fd;
+    --syn-property: #a8ff60;
+    --syn-punctuation: #cdd6f4;
+    --syn-param: #ffb86c;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    background: linear-gradient(135deg, #0d0f1a 0%, #1a1040 50%, #0d1a1a 100%);
+    padding: 60px 20px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 30% 50%, rgba(124,106,247,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 50%, rgba(106,245,247,0.1) 0%, transparent 60%);
+  }
+  header .flutter-logo {
+    font-size: 3rem;
+    margin-bottom: 10px;
+    filter: drop-shadow(0 0 20px rgba(124,106,247,0.6));
+  }
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, #7c6af7, #6af7c4, #f76a6a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    position: relative;
+    margin-bottom: 12px;
+  }
+  header p {
+    font-size: 1.1rem;
+    color: var(--muted);
+    position: relative;
+  }
+  .badge-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    position: relative;
+  }
+  .badge {
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+  .badge-purple { background: rgba(124,106,247,0.2); color: #a898ff; border: 1px solid rgba(124,106,247,0.4); }
+  .badge-teal   { background: rgba(106,247,196,0.15); color: #6af7c4; border: 1px solid rgba(106,247,196,0.3); }
+  .badge-red    { background: rgba(247,106,106,0.15); color: #f76a6a; border: 1px solid rgba(247,106,106,0.3); }
+  .badge-gold   { background: rgba(247,198,106,0.15); color: #f7c66a; border: 1px solid rgba(247,198,106,0.3); }
+
+  /* ===== NAV ===== */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    overflow-x: auto;
+  }
+  nav ul {
+    display: flex;
+    gap: 0;
+    list-style: none;
+    white-space: nowrap;
+    min-width: max-content;
+  }
+  nav ul li a {
+    display: block;
+    padding: 14px 16px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    border-bottom: 2px solid transparent;
+  }
+  nav ul li a:hover {
+    color: var(--text);
+    border-bottom-color: var(--accent1);
+  }
+
+  /* ===== MAIN LAYOUT ===== */
+  .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+
+  /* ===== SECTION ===== */
+  .section {
+    margin-bottom: 70px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .section-header {
+    padding: 28px 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .section-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+  .icon-purple { background: rgba(124,106,247,0.2); border: 1px solid rgba(124,106,247,0.3); }
+  .icon-teal   { background: rgba(106,247,196,0.15); border: 1px solid rgba(106,247,196,0.3); }
+  .icon-red    { background: rgba(247,106,106,0.15); border: 1px solid rgba(247,106,106,0.3); }
+  .icon-gold   { background: rgba(247,198,106,0.15); border: 1px solid rgba(247,198,106,0.3); }
+  .icon-blue   { background: rgba(106,181,247,0.15); border: 1px solid rgba(106,181,247,0.3); }
+  .icon-pink   { background: rgba(255,121,198,0.15); border: 1px solid rgba(255,121,198,0.3); }
+  .icon-green  { background: rgba(80,250,123,0.15);  border: 1px solid rgba(80,250,123,0.3); }
+  .icon-orange { background: rgba(255,184,108,0.15); border: 1px solid rgba(255,184,108,0.3); }
+
+  .section-title-block h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .section-title-block p {
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .level-tag {
+    margin-left: auto;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .level-beginner  { background: rgba(106,247,196,0.15); color: #6af7c4; border: 1px solid rgba(106,247,196,0.3); }
+  .level-mid       { background: rgba(247,198,106,0.15); color: #f7c66a; border: 1px solid rgba(247,198,106,0.3); }
+  .level-advanced  { background: rgba(247,106,106,0.15); color: #f76a6a; border: 1px solid rgba(247,106,106,0.3); }
+
+  .section-body { padding: 28px 32px; }
+
+  /* ===== TOPIC CARDS ===== */
+  .topic {
+    margin-bottom: 36px;
+    padding-bottom: 36px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .topic:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+  .topic h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .topic p { color: #b0bdd8; font-size: 0.95rem; margin-bottom: 14px; line-height: 1.8; }
+
+  /* ===== INFO BOX ===== */
+  .info-box {
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 0.88rem;
+    border-left: 3px solid;
+  }
+  .info-box.tip    { background: rgba(106,247,196,0.08); border-color: #6af7c4; color: #9df7d8; }
+  .info-box.warn   { background: rgba(247,198,106,0.08); border-color: #f7c66a; color: #f7d99a; }
+  .info-box.note   { background: rgba(106,181,247,0.08); border-color: #6ab5f7; color: #9fd0f7; }
+  .info-box.danger { background: rgba(247,106,106,0.08); border-color: #f76a6a; color: #f79a9a; }
+  .info-box strong { font-weight: 600; }
+
+  /* ===== CODE BLOCK ===== */
+  .code-wrap {
+    margin: 16px 0;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .code-header {
+    background: #1e2235;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .code-dots { display: flex; gap: 6px; }
+  .code-dots span {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+  .dot-r { background: #f76a6a; }
+  .dot-y { background: #f7c66a; }
+  .dot-g { background: #50fa7b; }
+  .code-lang {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-left: auto;
+  }
+  .code-filename {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.78rem;
+    color: #8892aa;
+  }
+  pre {
+    background: #10121f;
+    padding: 20px;
+    overflow-x: auto;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.82rem;
+    line-height: 1.75;
+    tab-size: 2;
+  }
+  /* Syntax highlight spans */
+  .kw  { color: #ff79c6; font-weight: 600; } /* keyword */
+  .ty  { color: #8be9fd; }                    /* type */
+  .st  { color: #f1fa8c; }                    /* string */
+  .nm  { color: #bd93f9; }                    /* number/bool */
+  .cm  { color: #6272a4; font-style: italic; }/* comment */
+  .fn  { color: #50fa7b; }                    /* function */
+  .vr  { color: #ffb86c; }                    /* variable/param */
+  .op  { color: #ff79c6; }                    /* operator */
+  .dc  { color: #ff6e6e; }                    /* decorator/annotation */
+  .pr  { color: #a8ff60; }                    /* property */
+  .pu  { color: #cdd6f4; }                    /* punctuation */
+  .wi  { color: #6af7c4; }                    /* widget name */
+  .ar  { color: #ffb86c; }                    /* named argument */
+
+  /* ===== TWO-COLUMN GRID ===== */
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  @media(max-width:640px){ .grid2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .card h4 { font-size: 0.92rem; font-weight: 600; margin-bottom: 8px; }
+  .card p, .card li { font-size: 0.84rem; color: var(--muted); }
+  .card ul { list-style: none; }
+  .card ul li::before { content: '▸ '; color: var(--accent3); }
+
+  /* ===== STEP LIST ===== */
+  .steps { list-style: none; counter-reset: step; }
+  .steps li {
+    counter-increment: step;
+    display: flex;
+    gap: 14px;
+    margin-bottom: 12px;
+    align-items: flex-start;
+  }
+  .steps li::before {
+    content: counter(step);
+    min-width: 28px; height: 28px;
+    background: rgba(124,106,247,0.25);
+    border: 1px solid rgba(124,106,247,0.5);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #a898ff;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* ===== TABLE OF CONTENTS ===== */
+  .toc {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 50px;
+  }
+  .toc h2 { font-family: 'Syne', sans-serif; font-size: 1.1rem; margin-bottom: 16px; color: var(--accent3); }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+  }
+  .toc-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.85rem;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+  }
+  .toc-item:hover {
+    background: rgba(124,106,247,0.1);
+    border-color: rgba(124,106,247,0.3);
+    color: var(--text);
+  }
+  .toc-num {
+    min-width: 22px; height: 22px;
+    background: rgba(124,106,247,0.2);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #a898ff;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    text-align: center;
+    padding: 40px 20px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  /* ===== ROADMAP ===== */
+  .roadmap {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+    padding-left: 24px;
+  }
+  .roadmap::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 10px; bottom: 10px;
+    width: 2px;
+    background: linear-gradient(to bottom, #7c6af7, #6af7c4, #f76a6a);
+  }
+  .rm-item {
+    position: relative;
+    padding: 14px 0 14px 20px;
+  }
+  .rm-item::before {
+    content: '';
+    position: absolute;
+    left: -5px; top: 22px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    border: 2px solid;
+  }
+  .rm-b::before { border-color: #6af7c4; background: rgba(106,247,196,0.3); }
+  .rm-m::before { border-color: #f7c66a; background: rgba(247,198,106,0.3); }
+  .rm-a::before { border-color: #f76a6a; background: rgba(247,106,106,0.3); }
+  .rm-item strong { font-size: 0.92rem; }
+  .rm-item p { color: var(--muted); font-size: 0.82rem; margin-top: 3px; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="flutter-logo">🐦</div>
+  <h1>Flutter সম্পূর্ণ গাইড</h1>
+  <p>Beginner থেকে Advanced — সব কিছু এক জায়গায়</p>
+  <div class="badge-row">
+    <span class="badge badge-purple">Dart Language</span>
+    <span class="badge badge-teal">Widgets & UI</span>
+    <span class="badge badge-red">State Management</span>
+    <span class="badge badge-gold">Firebase & Backend</span>
+    <span class="badge badge-purple">Navigation</span>
+    <span class="badge badge-teal">Testing & Deploy</span>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav>
+  <ul>
+    <li><a href="#s1">১. Dart Basic</a></li>
+    <li><a href="#s2">২. Widget Tree</a></li>
+    <li><a href="#s3">৩. Layout</a></li>
+    <li><a href="#s4">৪. State</a></li>
+    <li><a href="#s5">৫. Navigation</a></li>
+    <li><a href="#s6">৬. API & HTTP</a></li>
+    <li><a href="#s7">৭. Firebase</a></li>
+    <li><a href="#s8">৮. State Mgmt</a></li>
+    <li><a href="#s9">৯. Animation</a></li>
+    <li><a href="#s10">১০. Local DB</a></li>
+    <li><a href="#s11">১১. Testing</a></li>
+    <li><a href="#s12">১২. Advanced</a></li>
+    <li><a href="#s13">১৩. Publish</a></li>
+    <li><a href="#roadmap">🗺 Roadmap</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+
+<!-- TOC -->
+<div class="toc">
+  <h2>📚 বিষয়সূচী</h2>
+  <div class="toc-grid">
+    <a class="toc-item" href="#s1"><span class="toc-num">১</span> Dart Language Basics</a>
+    <a class="toc-item" href="#s2"><span class="toc-num">২</span> Widget Tree & Structure</a>
+    <a class="toc-item" href="#s3"><span class="toc-num">৩</span> Layout Widgets</a>
+    <a class="toc-item" href="#s4"><span class="toc-num">৪</span> State Management (Basic)</a>
+    <a class="toc-item" href="#s5"><span class="toc-num">৫</span> Navigation & Routing</a>
+    <a class="toc-item" href="#s6"><span class="toc-num">৬</span> HTTP & REST API</a>
+    <a class="toc-item" href="#s7"><span class="toc-num">৭</span> Firebase Integration</a>
+    <a class="toc-item" href="#s8"><span class="toc-num">৮</span> Advanced State (Bloc/Riverpod)</a>
+    <a class="toc-item" href="#s9"><span class="toc-num">৯</span> Animations</a>
+    <a class="toc-item" href="#s10"><span class="toc-num">১০</span> Local Database (Hive/SQLite)</a>
+    <a class="toc-item" href="#s11"><span class="toc-num">১১</span> Testing</a>
+    <a class="toc-item" href="#s12"><span class="toc-num">১২</span> Advanced Topics</a>
+    <a class="toc-item" href="#s13"><span class="toc-num">১৩</span> App Publish</a>
+    <a class="toc-item" href="#roadmap"><span class="toc-num">🗺</span> Learning Roadmap</a>
+  </div>
+</div>
+
+<!-- ===================== SECTION 1: DART ===================== -->
+<div class="section" id="s1">
+  <div class="section-header">
+    <div class="section-icon icon-purple">🎯</div>
+    <div class="section-title-block">
+      <h2>Dart Language — ভিত্তি</h2>
+      <p>Flutter শেখার আগে Dart ভালোভাবে বুঝতে হবে</p>
+    </div>
+    <span class="level-tag level-beginner">Beginner</span>
+  </div>
+  <div class="section-body">
+
+    <div class="topic">
+      <h3 style="color:#8be9fd;">📦 Variables & Data Types</h3>
+      <p><strong>কী?</strong> Variable হলো data রাখার পাত্র। Dart strongly typed — অর্থাৎ প্রতিটি variable এর type নির্দিষ্ট।</p>
+      <p><strong>কেন?</strong> Type system bug কমায় এবং IDE তে autocomplete সাহায্য করে।</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-filename">variables.dart</span>
+          <span class="code-lang">Dart</span>
+        </div>
+        <pre><span class="cm">// ✅ Explicit type declaration</span>
+<span class="ty">String</span> <span class="vr">name</span> <span class="op">=</span> <span class="st">'আরিফ'</span><span class="pu">;</span>
+<span class="ty">int</span> <span class="vr">age</span> <span class="op">=</span> <span class="nm">25</span><span class="pu">;</span>
+<span class="ty">double</span> <span class="vr">height</span> <span class="op">=</span> <span class="nm">5.9</span><span class="pu">;</span>
+<span class="ty">bool</span> <span class="vr">isActive</span> <span class="op">=</span> <span class="nm">true</span><span class="pu">;</span>
+
+<span class="cm">// ✅ var — Dart নিজেই type বোঝে</span>
+<span class="kw">var</span> <span class="vr">city</span> <span class="op">=</span> <span class="st">'ঢাকা'</span><span class="pu">;</span>         <span class="cm">// String হবে</span>
+<span class="kw">var</span> <span class="vr">score</span> <span class="op">=</span> <span class="nm">100</span><span class="pu">;</span>           <span class="cm">// int হবে</span>
+
+<span class="cm">// ✅ final — একবার set করলে আর পরিবর্তন হয় না (runtime)</span>
+<span class="kw">final</span> <span class="ty">String</span> <span class="vr">country</span> <span class="op">=</span> <span class="st">'Bangladesh'</span><span class="pu">;</span>
+
+<span class="cm">// ✅ const — compile-time constant</span>
+<span class="kw">const</span> <span class="ty">double</span> <span class="vr">pi</span> <span class="op">=</span> <span class="nm">3.14159</span><span class="pu">;</span>
+
+<span class="cm">// ✅ Nullable — ? মানে null হতে পারে</span>
+<span class="ty">String</span><span class="op">?</span> <span class="vr">nickname</span><span class="pu">;</span>            <span class="cm">// এখন null</span>
+<span class="vr">nickname</span> <span class="op">=</span> <span class="st">'রাফি'</span><span class="pu">;</span>          <span class="cm">// এখন value আছে</span></pre>
+      </div>
+    </div>
+
+    <div class="topic">
+      <h3 style="color:#50fa7b;">🔧 Functions</h3>
+      <p><strong>কী?</strong> Function হলো reusable code block। একবার লিখলে বারবার ব্যবহার করা যায়।</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-filename">functions.dart</span>
+          <span class="code-lang">Dart</span>
+        </div>
+        <pre><span class="cm">// Regular function</span>
+<span class="ty">int</span> <span class="fn">add</span><span class="pu">(</span><span class="ty">int</span> <span class="vr">a</span><span class="pu">,</span> <span class="ty">int</span> <span class="vr">b</span><span class="pu">)</span> <span class="pu">{</span>
+  <span class="kw">return</span> <span class="vr">a</span> <span class="op">+</span> <span class="vr">b</span><span class="pu">;</span>
+<span class="pu">}</span>
+
+<span class="cm">// Arrow function (এক লাইনে)</span>
+<span class="ty">int</span> <span class="fn">multiply</span><span class="pu">(</span><span class="ty">int</span> <span class="vr">a</span><span class="pu">,</span> <span class="ty">int</span> <span class="vr">b</span><span class="pu">)</span> <span class="op">=&gt;</span> <span class="vr">a</span> <span class="op">*</span> <span class="vr">b</span><span class="pu">;</span>
+
+<span class="cm">// Named parameter (নাম দিয়ে value পাঠানো)</span>
+<span class="ty">String</span> <span class="fn">greet</span><span class="pu">({</span><span class="kw">required</span> <span class="ty">String</span> <span class="vr">name</span><span class="pu">,</span> <span class="ty">int</span> <span class="vr">age</span> <span class="op">=</span> <span class="nm">0</span><span class="pu">})</span> <span class="pu">{</span>
+  <span class="kw">return</span> <span class="st">'হ্যালো </span><span class="op">$</span><span class="vr">name</span><span class="st">, বয়স: </span><span class="op">$</span><span class="vr">age</span><span class="st">'</span><span class="pu">;</span>
+<span class="pu">}</span>
+
+<span class="cm">// ব্যবহার</span>
+<span class="fn">print</span><span class="pu">(</span><span class="fn">add</span><span class="pu">(</span><span class="nm">5</span><span class="pu">,</span> <span class="nm">3</span><span class="pu">));</span>                          <span class="cm">// 8</span>
+<span class="fn">print</span><span class="pu">(</span><span class="fn">greet</span><span class="pu">(</span><span class="ar">name</span><span class="pu">:</span> <span class="st">'আরিফ'</span><span class="pu">,</span> <span class="ar">age</span><span class="pu">:</span> <span class="nm">25</span><span class="pu">));</span>     <span class="cm">// হ্যালো আরিফ, বয়স: 25</span></pre>
+      </div>
+    </div>
+
+    <div class="topic">
+      <h3 style="color:#ff79c6;">🏛️ OOP — Class & Object</h3>
+      <p><strong>কী?</strong> Class হলো blueprint। Object হলো সেই blueprint থেকে তৈরি জিনিস। Flutter এর সব Widget একটি Class।</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-filename">oop.dart</span>
+          <span class="code-lang">Dart</span>
+        </div>
+        <pre><span class="kw">class</span> <span class="ty">Student</span> <span class="pu">{</span>
+  <span class="cm">// Properties</span>
+  <span class="ty">String</span> <span class="pr">name</span><span class="pu">;</span>
+  <span class="ty">int</span> <span class="pr">roll</span><span class="pu">;</span>
+
+  <span class="cm">// Constructor</span>
+  <span class="ty">Student</span><span class="pu">({</span><span class="kw">required</span> <span class="kw">this</span><span class="pu">.</span><span class="pr">name</span><span class="pu">,</span> <span class="kw">required</span> <span class="kw">this</span><span class="pu">.</span><span class="pr">roll</span><span class="pu">});</span>
+
+  <span class="cm">// Method</span>
+  <span class="ty">void</span> <span class="fn">introduce</span><span class="pu">()</span> <span class="pu">{</span>
+    <span class="fn">print</span><span class="pu">(</span><span class="st">'আমি </span><span class="op">$</span><span class="pr">name</span><span class="st">, রোল: </span><span class="op">$</span><span class="pr">roll</span><span class="st">'</span><span class="pu">);</span>
+  <span class="pu">}</span>
+<span class="pu">}</span>
+
+<span class="cm">// Inheritance — extends দিয়ে</span>
+<span class="kw">class</span> <span class="ty">GoodStudent</span> <span class="kw">extends</span> <span class="ty">Student</span> <span class="pu">{</span>
+  <span class="ty">double</span> <span class="pr">gpa</span><span class="pu">;</span>
+  <span class="ty">GoodStudent</span><span class="pu">({</span><span class="kw">required</span> <span class="ty">String</span> <span class="vr">name</span><span class="pu">,</span> <span class="kw">required</span> <span class="ty">int</span> <span class="vr">roll</span><span class="pu">,</span> <span class="kw">required</span> <span class="kw">this</span><span class="pu">.</span><span class="pr">gpa</span><span class="pu">})</span>
+      <span class="pu">:</span> <span class="kw">super</span><span class="pu">(</span><span class="ar">name</span><span class="pu">:</span> <span class="vr">name</span><span class="pu">,</span> <span class="ar">roll</span><span class="pu">:</span> <span class="vr">roll</span><span class="pu">);</span>
+<span class="pu">}</span>
+
+<span class="cm">// ব্যবহার</span>
+<span class="kw">void</span> <span class="fn">main</span><span class="pu">()</span> <span class="pu">{</span>
+  <span class="kw">var</span> <span class="vr">s</span> <span class="op">=</span> <span class="ty">Student</span><span class="pu">(</span><span class="ar">name</span><span class="pu">:</span> <span class="st">'রাফি'</span><span class="pu">,</span> <span class="ar">roll</span><span class="pu">:</span> <span class="nm">12</span><span class="pu">);</span>
+  <span class="vr">s</span><span class="pu">.</span><span class="fn">introduce</span><span class="pu">();</span>  <span class="cm">// আমি রাফি, রোল: 12</span>
+<span class="pu">}</span></pre>
+      </div>
+    </div>
+
+    <div class="topic">
+      <h3 style="color:#f7c66a;">⚡ Async / Await — অপেক্ষার কাজ</h3>
+      <p><strong>কী?</strong> Internet থেকে data আনা বা file পড়া সময় লাগে। <code>async/await</code> দিয়ে সেই সময় পর্যন্ত অপেক্ষা করা যায়।</p>
+      <div class="info-box tip"><strong>💡 Tip:</strong> Future মানে ভবিষ্যতে কোনো এক সময় value পাওয়া যাবে।</div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-filename">async.dart</span>
+          <span class="code-lang">Dart</span>
+        </div>
+        <pre><span class="cm">// Future — ভবিষ্যতে String পাবো</span>
+<span class="ty">Future</span><span class="op">&lt;</span><span class="ty">String</span><span class="op">&gt;</span> <span class="fn">fetchData</span><span class="pu">()</span> <span class="kw">async</span> <span class="pu">{</span>
+  <span class="cm">// ২ সেকেন্ড অপেক্ষা করো (internet-এর মতো)</span>
+  <span class="kw">await</span> <span class="ty">Future</span><span class="pu">.</span><span class="fn">delayed</span><span class="pu">(</span><span class="ty">Duration</span><span class="pu">(</span><span class="ar">seconds</span><span class="pu">:</span> <span class="nm">2</span><span class="pu">));</span>
+  <span class="kw">return</span> <span class="st">'Data পাওয়া গেছে!'</span><span class="pu">;</span>
+<span class="pu">}</span>
+
+<span class="kw">void</span> <span class="fn">main</span><span class="pu">()</span> <span class="kw">async</span> <span class="pu">{</span>
+  <span class="fn">print</span><span class="pu">(</span><span class="st">'শুরু হচ্ছে...'</span><span class="pu">);</span>
+  <span class="ty">String</span> <span class="vr">result</span> <span class="op">=</span> <span class="kw">await</span> <span class="fn">fetchData</span><span class="pu">();</span>  <span class="cm">// অপেক্ষা করলো</span>
+  <span class="fn">print</span><span class="pu">(</span><span class="vr">result</span><span class="pu">);</span>                        <span class="cm">// Data পাওয়া গেছে!</span>
+
+  <span class="cm">// Error handle করতে try-catch</span>
+  <span class="kw">try</span> <span class="pu">{</span>
+    <span class="ty">String</span> <span class="vr">data</span> <span class="op">=</span> <span class="kw">await</span> <span class="fn">fetchData</span><span class="pu">();</span>
+    <span class="fn">print</span><span class="pu">(</span><span class="vr">data</span><span class="pu">);</span>
+  <span class="pu">}</span> <span class="kw">catch</span> <span class="pu">(</span><span class="vr">e</span><span class="pu">)</span> <span class="pu">{</span>
+    <span class="fn">print</span><span class="pu">(</span><span class="st">'Error: </span><span class="op">$</span><span class="vr">e</span><span class="st">'</span><span class="pu">);</span>
+  <span class="pu">}</span>
+<span class="pu">}</span></pre>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== SECTION 2: WIDGET TREE ===================== -->
+<div class="section" id="s2">
+  <div class="section-header">
+    <div class="section-icon icon-teal">🌳</div>
+    <div class="section-title-block">
+      <h2>Widget Tree & Basic Widgets</h2>
+      <p>Flutter এ সব কিছুই Widget — বোঝো কীভাবে কাজ করে</p>
+    </div>
+    <span class="level-tag level-beginner">Beginner</span>
+  </div>
+  <div class="section-body">
+
+    <div class="topic">
+      <h3 style="color:#6af7c4;">🧱 StatelessWidget vs StatefulWidget</h3>
+      <div class="grid2">
+        <div class="card">
+          <h4 style="color:#6af7c4;">StatelessWidget</h4>
+          <ul>
+            <li>একবার build হয়</li>
+            <li>নিজের state নেই</li>
+            <li>শুধু display করে</li>
+            <li>দ্রুত এবং হালকা</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4 style="color:#f7c66a;">StatefulWidget</h4>
+          <ul>
+            <li>state পরিবর্তন হলে rebuild</li>
+            <li>নিজের data রাখতে পারে</li>
+            <li>Counter, Form ইত্যাদি</li>
+            <li>setState() দিয়ে update</li>
+          </ul>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-filename">main.dart</span>
+          <span class="code-lang">Dart/Flutter</span>
+        </div>
+        <pre><span class="kw">import</span> <span class="st">'package:flutter/material.dart'</span><span class="pu">;</span>
+
+<span class="cm">// ✅ StatelessWidget — শুধু দেখায়</span>
+<span class="kw">class</span> <span class="ty">WelcomeText</span> <span class="kw">extends</span> <span class="ty">StatelessWidget</span> <span class="pu">{</span>
+  <span class="kw">const</span> <span class="ty">WelcomeText</span><span class="pu">({</span><span class="kw">super</span><span class="pu">.</span><span class="pr">key</span><span class="pu">});</span>
+
+  <span class="dc">@override</span>
+  <span class="ty">Widget</span> <span class="fn">build</span><span class="pu">(</span><span class="ty">BuildContext</span> <span class="vr">context</span><span class="pu">)</span> <span class="pu">{</span>
+    <span class="kw">return</span> <span class="wi">Text</span><span class="pu">(</span><span class="st">'Flutter শিখছি!'</span><span class="pu">);</span>
+  <span class="pu">}</span>
+<span class="pu">}</span>
+
+<span class="cm">// ✅ StatefulWidget — state পরিবর্তন হয়</span>
+<span class="kw">class</span> <span class="ty">CounterApp</span> <span class="kw">extends</span> <span class="ty">StatefulWidget</span> <span class="pu">{</span>
+  <span class="kw">const</span> <span class="ty">CounterApp</span><span class="pu">({</span><span class="kw">super</span><span class="pu">.</span><span class="pr">key</span><span class="pu">});</span>
+
+  <span class="dc">@override</span>
+  <span class="ty">State</span><span class="op">&lt;</span><span class="ty">CounterApp</span><span class="op">&gt;</span> <span class="fn">createState</span><span class="pu">()</span> <span class="op">=&gt;</span> <span class="ty">_CounterAppState</span><span class="pu">();</span>
+<span class="pu">}</span>
+
+<span class="kw">class</span> <span class="ty">_CounterAppState</span> <span class="kw">extends</span> <span class="ty">State</span><span class="op">&lt;</span><span class="ty">CounterApp</span><span class="op">&gt;</span> <span class="pu">{</span>
+  <span class="ty">int</span> <span class="vr">_count</span> <span class="op">=</span> <span class="nm">0</span><span class="pu">;</span>  <span class="cm">// এটা state</span>
+
+  <span class="ty">void</span> <span class="fn">_increment</span><span class="pu">()</span> <span class="pu">{</span>
+    <span class="fn">setState</span><span class="pu">(()</span> <span class="pu">{</span>  <span class="cm">// setState = "আবার build করো"</span>
+      <span class="vr">_count</span><span class="op">++</span><span class="pu">;</span>
+    <span class="pu">});</span>
+  <span class="pu">}</span>
+
+  <span class="dc">@override</span>
+  <span class="ty">Widget</span> <span class="fn">build</span><span class="pu">(</span><span class="ty">BuildContext</span> <span class="vr">context</span><span class="pu">)</span> <span class="pu">{</span>
+    <span class="kw">return</span> <span class="wi">Scaffold</span><span class="pu">(</span>
+      <span class="ar">appBar</span><span class="pu">:</span> <span class="wi">AppBar</span><span class="pu">(</span><span class="ar">title</span><span class="pu">:</span> <span class="wi">Text</span><span class="pu">(</span><span class="st">'Counter'</span><span class="pu">)),</span>
+      <span class="ar">body</span><span class="pu">:</span> <span class="wi">Center</span><span class="pu">(</span>
+        <span class="ar">child</span><span class="pu">:</span> <span class="wi">Text</span><span class="pu">(</span><span class="st">'Count: </span><span class="op">$</span><span class="vr">_count</span><span class="st">'</span><span class="pu">,</span>
+          <span class="ar">style</span><span class="pu">:</span> <span class="wi">TextStyle</span><span class="pu">(</span><span class="ar">fontSize</span><span class="pu">:</span> <span class="nm">32</span><span class="pu">)),</span>
+      <span class="pu">),</span>
+      <span class="ar">floatingActionButton</span><span class="pu">:</span> <span class="wi">FloatingActionButton</span><span class="pu">(</span>
+        <span class="ar">onPressed</span><span class="pu">:</span> <span class="fn">_increment</span><span class="pu">,</span>
+        <span class="ar">child</span><span class="pu">:</span> <span class="wi">Icon</span><span class="pu">(</span><span class="ty">Icons</span><span class="pu">.</span><span class="pr">add</span><span class="pu">),</span>
+      <span class="pu">),</span>
+    <span class="pu">);</span>
+  <span class="pu">}</span>
+<span class="pu">}</span></pre>
+      </div>
+    </div>
+
+    <div class="topic">
+      <h3 style="color:#ffb86c;">🎨 Common Widgets</h3>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-filename">common_widgets.dart</span>
+          <span class="code-lang">Dart/Flutter</span>
+        </div>
+        <pre><span class="cm">// 📝 Text Widget</span>
+<span class="wi">Text</span><span class="pu">(</span>
+  <span class="st">'আমি Flutter শিখছি'</span><span class="pu">,</span>
+  <span class="ar">style</span><span class="pu">:</span> <span class="wi">TextStyle</span><span class="pu">(</span>
+    <span class="ar">fontSize</span><span class="pu">:</span> <span class="nm">20</span><span class="pu">,</span>
+    <span class="ar">fontWeight</span><span class="pu">:</span> <span class="ty">FontWeight</span><span class="pu">.</span><span class="pr">bold</span><span class="pu">,</span>
+    <span class="ar">color</span><span class="pu">:</span> <span class="ty">Colors</span><span class="pu">.</span><span class="pr">blue</span><span class="pu">,</span>
+  <span class="pu">),</span>
+<span class="pu">)</span>
+
+<span class="cm">// 🖼 Image Widget</span>
+<span class="wi">Image</span><span class="pu">.</span><span class="fn">network</span><span class="pu">(</span><span class="st">'https://picsum.photos/200'</span><span class="pu">)</span>
+<span class="wi">Image</span><span class="pu">.</span><span class="fn">asset</span><span class="pu">(</span><span class="st">'assets/images/logo.png'</span><span class="pu">)</span>
+
+<span class="cm">// 🔘 Button Widgets</span>
+<span class="wi">ElevatedButton</span><span class="pu">(</span>
+  <span class="ar">onPressed</span><span class="pu">:</span> <span class="pu">()</span> <span class="pu">{</span> <span class="fn">print</span><span class="pu">(</span><span class="st">'ক্লিক!'</span><span class="pu">);</span> <span class="pu">},</span>
+  <span class="ar">child</span><span class="pu">:</span> <span class="wi">Text</span><span class="pu">(</span><span class="st">'ক্লিক করুন'</span><span class="pu">),</span>
+<span class="pu">)</span>
+
+<span class="wi">TextButton</span><span class="pu">(</span>
+  <span class="ar">onPressed</span><span class="pu">:</span> <span class="pu">()</span> <span class="pu">{},</span>
+  <span class="ar">child</span><span class="pu">:</span> <span class="wi">Text</span><span class="pu">(</span><span class="st">'Text Button'</span><span class="pu">),</span>
+<span class="pu">)</span>
+
+<span class="cm">// 📋 TextField (Input)</span>
+<span class="wi">TextField</span><span class="pu">(</span>
+  <span class="ar">decoration</span><span class="pu">:</span> <span class="wi">InputDecoration</span><span class="pu">(</span>
+    <span class="ar">labelText</span><span class="pu">:</span> <span class="st">'নাম লিখুন'</span><span class="pu">,</span>
+    <span class="ar">border</span><span class="pu">:</span> <span class="wi">OutlineInputBorder</span><span class="pu">(),</span>
+    <span class="ar">prefixIcon</span><span class="pu">:</span> <span class="wi">Icon</span><span class="pu">(</span><span class="ty">Icons</span><span class="pu">.</span><span class="pr">person</span><span class="pu">),</span>
+  <span class="pu">),</span>
+  <span class="ar">onChanged</span><span class="pu">:</span> <span class="pu">(</span><span class="vr">value</span><span class="pu">)</span> <span class="pu">{</span>
+    <span class="fn">print</span><span class="pu">(</span><span class="st">'টাইপ করলো: </span><span class="op">$</span><span class="vr">value</span><span class="st">'</span><span class="pu">);</span>
+  <span class="pu">},</span>
+<span class="pu">)</span></pre>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== SECTION 3: LAYOUT ===================== -->
+<div class="section" id="s3">
+  <div class="section-header">
+    <div class="section-icon icon-blue">📐</div>
+    <div class="section-title-block">
+      <h2>Layout Widgets</h2>
+      <p>UI সাজানোর জন্য Row, Column, Stack, ListView</p>
+    </div>
+    <span class="level-tag level-beginner">Beginner</span>
+  </div>
+  <div class="section-body">
+
+    <div class="topic">
+      <h3 style="color:#6ab5f7;">➡️ Row & Column</h3>
+      <p><strong>Row</strong> = পাশাপাশি সাজায় (horizontal) | <strong>Column</strong> = উপর-নিচে সাজায় (vertical)</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-filename">layout.dart</span>
+          <span class="code-lang">Dart/Flutter</span>
+        </div>
+        <pre><span class="wi">Column</span><span class="pu">(</span>
+  <span class="ar">mainAxisAlignment</span><span class="pu">:</span> <span class="ty">MainAxisAlignment</span><span class="pu">.</span><span class="pr">center</span><span class="pu">,</span>
+  <span class="ar">crossAxisAlignment</span><span class="pu">:</span> <span class="ty">CrossAxisAlignment</span><span class="pu">.</span><span class="pr">start</span><span class="pu">,</span>
+  <span class="ar">children</span><span class="pu">:</span> <span class="pu">[</span>
+    <span class="wi">Text</span><span class="pu">(</span><span class="st">'প্রথম লাইন'</span><span class="pu">),</span>
+    <span class="wi">SizedBox</span><span class="pu">(</span><span class="ar">height</span><span class="pu">:</span> <span class="nm">12</span><span class="pu">),</span>  <span class="cm">// ফাঁকা জায়গা</span>
+    <span class="wi">Row</span><span class="pu">(</span>
+      <span class="ar">mainAxisAlignment</span><span class="pu">:</span> <span class="ty">MainAxisAlignment</span><span class="pu">.</span><span class="pr">spaceBetween</span><span class="pu">,</span>
+      <span class="ar">children</span><span class="pu">:</span> <span class="pu">[</span>
+        <span class="wi">Icon</span><span class="pu">(</span><span class="ty">Icons</span><span class="pu">.</span><span class="pr">home</span><span class="pu">,</span> <span class="ar">color</span><span class="pu">:</span> <span class="ty">Colors</span><span class="pu">.</span><span class="pr">blue</span><span class="pu">),</span>
+        <span class="wi">Text</span><span class="pu">(</span><span class="st">'হোম'</span><span class="pu">),</span>
+        <span class="wi">Icon</span><span class="pu">(</span><span class="ty">Icons</span><span class="pu">.</span><span class="pr">arrow_forward</span><span class="pu">),</span>
+      <span class="pu">],</span>
+    <span class="pu">),</span>
+  <span class="pu">],</span>
+<span class="pu">)</span>
+
+<span class="cm">// Container — box তৈরি করে</span>
+<span class="wi">Container</span><span class="pu">(</span>
+  <span class="ar">width</span><span class="pu">:</span> <span class="nm">200</span><span class="pu">,</span>
+  <span class="ar">height</span><span class="pu">:</span> <span class="nm">100</span><span class="pu">,</span>
+  <span class="ar">padding</span><span class="pu">:</span> <span class="wi">EdgeInsets</span><span class="pu">.</span><span class="fn">all</span><span class="pu">(</span><span class="nm">16</span><span class="pu">),</span>
+  <span class="ar">margin</span><span class="pu">:</span> <span class="wi">EdgeInsets</span><span class="pu">.</span><span class="fn">symmetric</span><span class="pu">(</span><span class="ar">vertical</span><span class="pu">:</span> <span class="nm">8</span><span class="pu">),</span>
+  <span class="ar">decoration</span><span class="pu">:</span> <span class="wi">BoxDecoration</span><span class="pu">(</span>
+    <span class="ar">color</span><span class="pu">:</span> <span class="ty">Colors</span><span class="pu">.</span><span class="pr">blue</span><span class="pu">.</span><span class="fn">shade100</span><span class="pu">,</span>
+    <span class="ar">borderRadius</span><span class="pu">:</span> <span class="wi">BorderRadius</span><span class="pu">.</span><span class="fn">circular</span><span class="pu">(</span><span class="nm">12</span><span class="pu">),</span>
+    <span class="ar">boxShadow</span><span class="pu">:</span> <span class="pu">[</span>
+      <span class="wi">BoxShadow</span><span class="pu">(</span><span class="ar">blurRadius</span><span class="pu">:</span> <span class="nm">8</span><span class="pu">,</span> <span class="ar">color</span><span class="pu">:</span> <span class="ty">Colors</span><span class="pu">.</span><span class="pr">black26</span><span class="pu">),</span>
+    <span class="pu">],</span>
+  <span class="pu">),</span>
+  <span class="ar">child</span><span class="pu">:</span> <span class="wi">Text</span><span class="pu">(</span><span class="st">'সুন্দর Box!'</span><span class="pu">),</span>
+<span class="pu">)</span></pre>
+      </div>
+    </div>
+
+    <div class="topic">
+      <h3 style="color:#a8ff60;">📜 ListView & GridView</h3>
+      <p>অনেক item দেখানোর জন্য scroll করা যায় এমন list।</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-filename">list_view.dart</span>
+          <span class="code-lang">Dart/Flutter</span>
+        </div>
+        <pre><span class="cm">// ListView.builder — অনেক item এর জন্য efficient</span>
+<span class="kw">final</span> <span class="ty">List</span><span class="op">&lt;</span><span class="ty">String</span><span class="op">&gt;</span> <span class="vr">fruits</span> <span class="op">=</span> <span class="pu">[</span><span class="st">'আম'</span><span class="pu">,</span> <span class="st">'কলা'</span><span class="pu">,</span> <span class="st">'আনারস'</span><span class="pu">,</span> <span class="st">'লিচু'</span><span class="pu">];</span>
+
+<span class="wi">ListView</span><span class="pu">.</span><span class="fn">builder</span><span class="pu">(</span>
+  <span class="ar">itemCount</span><span class="pu">:</span> <span class="vr">fruits</span><span class="pu">.</span><span class="pr">length</span><span class="pu">,</span>
+  <span class="ar">itemBuilder</span><span class="pu">:</span> <span class="pu">(</span><span class="vr">context</span><span class="pu">,</span> <span class="vr">index</span><span class="pu">)</span> <span class="pu">{</span>
+    <span class="kw">return</span> <span class="wi">ListTile</span><span class="pu">(</span>
+      <span class="ar">leading</span><span class="pu">:</span> <span class="wi">CircleAvatar</span><span class="pu">(</span>
+        <span class="ar">child</span><span class="pu">:</span> <span class="wi">Text</span><span class="pu">(</span><span class="st">'</span><span class="op">${</span><span class="vr">index</span> <span class="op">+</span> <span class="nm">1</span><span class="op">}</span><span class="st">'</span><span class="pu">),</span>
+      <span class="pu">),</span>
+      <span class="ar">title</span><span class="pu">:</span> <span class="wi">Text</span><span class="pu">(</span><span class="vr">fruits</span><span class="pu">[</span><span class="vr">index</span><span class="pu">]),</span>
+      <span class="ar">trailing</span><span class="pu">:</span> <span class="wi">Icon</span><span class="pu">(</span><span class="ty">Icons</span><span class="pu">.</span><span class="pr">chevron_right</span><span class="pu">),</span>
+      <span class="ar">onTap</span><span class="pu">:</span> <span class="pu">()</span> <span class="op">=&gt;</span> <span class="fn">print</span><span class="pu">(</span><span class="vr">fruits</span><span class="pu">[</span><span class="vr">index</span><span class="pu">]),</span>
+    <span class="pu">);</span>
+  <span class="pu">},</span>
+<span class="pu">)</span>
+
+<span class="cm">// GridView — grid layout</span>
+<span class="wi">GridView</span><span class="pu">.</span><span class="fn">builder</span><span class="pu">(</span>
+  <span class="ar">gridDelegate</span><span class="pu">:</span> <span class="wi">SliverGridDelegateWithFixedCrossAxisCount</span><span class="pu">(</span>
+    <span class="ar">crossAxisCount</span><span class="pu">:</span> <span class="nm">2</span><span class="pu">,</span>        <span class="cm">// ২ কলাম</span>
+    <span class="ar">childAspectRatio</span><span class="pu">:</span> <span class="nm">1.5</span><span class="pu">,</span>
+    <span class="ar">crossAxisSpacing</span><span class="pu">:</span> <span class="nm">10</span><span class="pu">,</span>
+    <span class="ar">mainAxisSpacing</span><span class="pu">:</span> <span class="nm">10</span><span class="pu">,</span>
+  <span class="pu">),</span>
+  <span class="ar">itemCount</span><span class="pu">:</span> <span class="nm">10</span><span class="pu">,</span>
+  <span class="ar">itemBuilder</span><span class="pu">:</span> <span class="pu">(</span><span class="vr">ctx</span><span class="pu">,</span> <span class="vr">i</span><span class="pu">)</span> <span class="op">=&gt;</span> <span class="wi">Card</span><span class="pu">(</span><span class="ar">child</span><span class="pu">:</span> <span class="wi">Center</span><span class="pu">(</span><span class="ar">child</span><span class="pu">:</span> <span class="wi">Text</span><span class="pu">(</span><span class="st">'Item </span><span class="op">$</span><span class="vr">i</span><span class="st">'</span><span class="pu">))),</span>
+<span class="pu">)</span></pre>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== SECTION 4: STATE ===================== -->
+<div class="section" id="s4">
+  <div class="section-header">
+    <div class="section-icon icon-gold">⚙️</div>
+    <div class="section-title-block">
+      <h2>State Management — Basic</h2>
+      <p>setState, InheritedWidget, Provider</p>
+    </div>
+    <span class="level-tag level-mid">Intermediate</span>
+  </div>
+  <div class="section-body">
+    <div class="topic">
+      <h3 style="color:#f7c66a;">📦 Provider — সহজ State Management</h3>
+      <p>Provider হলো Flutter এর সরকারি recommended state management। এটা data কে widget tree এর যেকোনো জায়গায় share করতে দেয়।</p>
+      <div class="info-box note"><strong>📌 কখন use করবে?</strong> যখন একাধিক widget একই data share করতে চায়।</div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-filename">provider_example.dart</span>
+          <span class="code-lang">Dart/Flutter</span>
+        </div>
+        <pre><span class="cm">// pubspec.yaml এ যোগ করো:</span>
+<span class="cm">// dependencies:</span>
+<span class="cm">//   provider: ^6.0.0</span>
+
+<span class="kw">import</span> <span class="st">'package:provider/provider.dart'</span><span class="pu">;</span>
+
+<span class="cm">// Step 1: ChangeNotifier দিয়ে data class বানাও</span>
+<span class="kw">class</span> <span class="ty">CartProvider</span> <span class="kw">extends</span> <span class="ty">ChangeNotifier</span> <span class="pu">{</span>
+  <span class="ty">List</span><span class="op">&lt;</span><span class="ty">String</span><span class="op">&gt;</span> <span class="vr">_items</span> <span class="op">=</span> <span class="pu">[];</span>
+  <span class="ty">List</span><span class="op">&lt;</span><span class="ty">String</span><span class="op">&gt;</span> <span class="kw">get</span> <span class="fn">items</span> <span class="op">=&gt;</span> <span class="vr">_items</span><span class="pu">;</span>
+
+  <span class="ty">void</span> <span class="fn">addItem</span><span class="pu">(</span><span class="ty">String</span> <span class="vr">item</span><span class="pu">)</span> <span class="pu">{</span>
+    <span class="vr">_items</span><span class="pu">.</span><span class="fn">add</span><span class="pu">(</span><span class="vr">item</span><span class="pu">);</span>
+    <span class="fn">notifyListeners</span><span class="pu">();</span>  <span class="cm">// সব listener কে জানাও</span>
+  <span class="pu">}</span>
+<span class="pu">}</span>
+
+<span class="cm">// Step 2: main.dart এ ChangeNotifierProvider দাও</span>
+<span class="ty">void</span> <span class="fn">main</span><span class="pu">()</span> <span class="op">=&gt;</span> <span class="fn">runApp</span><span class="pu">(</span>
+  <span class="wi">ChangeNotifierProvider</span><span class="pu">(</span>
+    <span class="ar">create</span><span class="pu">:</span> <span class="pu">(</span><span class="vr">_</span><span class="pu">)</span> <span class="op">=&gt;</span> <span class="ty">CartProvider</span><span class="pu">(),</span>
+    <span class="ar">child</span><span class="pu">:</span> <span class="wi">MyApp</span><span class="pu">(),</span>
+  <span class="pu">),</span>
+<span class="pu">);</span>
+
+<span class="cm">// Step 3: যেকোনো widget এ use করো</span>
+<span class="kw">class</span> <span class="ty">CartScreen</span> <span class="kw">extends</span> <span class="ty">StatelessWidget</span> <span class="pu">{</span>
+  <span class="dc">@override</span>
+  <span class="ty">Widget</span> <span class="fn">build</span><span class="pu">(</span><span class="ty">BuildContext</span> <span class="vr">context</span><span class="pu">)</span> <span class="pu">{</span>
+    <span class="kw">final</span> <span class="vr">cart</span> <span class="op">=</span> <span class="vr">context</span><span class="pu">.</span><span class="fn">watch</span><span class="op">&lt;</span><span class="ty">CartProvider</span><span class="op">&gt;</span><span class="pu">();</span>  <span class="cm">// data পড়ো</span>
+    <span class="kw">return</span> <span class="wi">Column</span><span class="pu">(</span>
+      <span class="ar">children</span><span class="pu">:</span> <span class="pu">[</span>
+        <span class="wi">Text</span><span class="pu">(</span><span class="st">'Cart: </span><span class="op">${</span><span class="vr">cart</span><span class="pu">.</span><span class="pr">items</span><span class="pu">.</span><span class="pr">length</span><span class="op">}</span><span class="st"> item'</span><span class="pu">),</span>
+        <span class="wi">ElevatedButton</span><span class="pu">(</span>
+          <span class="ar">onPressed</span><span class="pu">:</span> <span class="pu">()</span> <span class="op">=&gt;</span>
+            <span class="vr">context</span><span class="pu">.</span><span class="fn">read</span><span class="op">&lt;</span><span class="ty">CartProvider</span><span class="op">&gt;</span><span class="pu">().</span><span class="fn">addItem</span><span class="pu">(</span><span class="st">'আম'</span><span class="pu">),</span>  <span class="cm">// data পরিবর্তন</span>
+          <span class="ar">child</span><span class="pu">:</span> <span class="wi">Text</span><span class="pu">(</span><span class="st">'যোগ করো'</span><span class="pu">),</span>
+        <span class="pu">),</span>
+      <span class="pu">],</span>
+    <span class="pu">);</span>
+  <span class="pu">}</span>
+<span class="pu">}</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SECTION 5: NAVIGATION ===================== -->
+<div class="section" id="s5">
+  <div class="section-header">
+    <div class="section-icon icon-pink">🧭</div>
+    <div class="section-title-block">
+      <h2>Navigation & Routing</h2>
+      <p>এক screen থেকে অন্য screen এ যাওয়া</p>
+    </div>
+    <span class="level-tag level-beginner">Beginner</span>
+  </div>
+  <div class="section-body">
+    <div class="topic">
+      <h3 style="color:#ff79c6;">📱 GoRouter — Modern Routing</h3>
+      <p>GoRouter হলো Flutter টিমের recommended routing package। Deep linking, web URL সব handle করে।</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-filename">router.dart</span>
+          <span class="code-lang">Dart/Flutter</span>
+        </div>
+        <pre><span class="cm">// pubspec: go_router: ^13.0.0</span>
+<span class="kw">import</span> <span class="st">'package:go_router/go_router.dart'</span><span class="pu">;</span>
+
+<span class="kw">final</span> <span class="vr">router</span> <span class="op">=</span> <span class="wi">GoRouter</span><span class="pu">(</span>
+  <span class="ar">routes</span><span class="pu">:</span> <span class="pu">[</span>
+    <span class="wi">GoRoute</span><span class="pu">(</span>
+      <span class="ar">path</span><span class="pu">:</span> <span class="st">'/'</span><span class="pu">,</span>
+      <span class="ar">builder</span><span class="pu">:</span> <span class="pu">(</span><span class="vr">context</span><span class="pu">,</span> <span class="vr">state</span><span class="pu">)</span> <span class="op">=&gt;</span> <span class="wi">HomeScreen</span><span class="pu">(),</span>
+    <span class="pu">),</span>
+    <span class="wi">GoRoute</span><span class="pu">(</span>
+      <span class="ar">path</span><span class="pu">:</span> <span class="st">'/product/:id'</span><span class="pu">,</span>              <span class="cm">// dynamic parameter</span>
+      <span class="ar">builder</span><span class="pu">:</span> <span class="pu">(</span><span class="vr">context</span><span class="pu">,</span> <span class="vr">state</span><span class="pu">)</span> <span class="pu">{</span>
+        <span class="kw">final</span> <span class="vr">id</span> <span class="op">=</span> <span class="vr">state</span><span class="pu">.</span><span class="pr">pathParameters</span><span class="pu">[</span><span class="st">'id'</span><span class="pu">];</span>
+        <span class="kw">return</span> <span class="wi">ProductScreen</span><span class="pu">(</span><span class="ar">id</span><span class="pu">:</span> <span class="vr">id</span><span class="op">!</span><span class="pu">);</span>
+      <span class="pu">},</span>
+    <span class="pu">),</span>
+  <span class="pu">],</span>
+<span class="pu">);</span>
+
+<span class="cm">// Navigate করা</span>
+<span class="vr">context</span><span class="pu">.</span><span class="fn">go</span><span class="pu">(</span><span class="st">'/product/42'</span><span class="pu">);</span>    <span class="cm">// যাও</span>
+<span class="vr">context</span><span class="pu">.</span><span class="fn">push</span><span class="pu">(</span><span class="st">'/product/42'</span><span class="pu">);</span>  <span class="cm">// stack এ push</span>
+<span class="vr">context</span><span class="pu">.</span><span class="fn">pop</span><span class="pu">();</span>                <span class="cm">// ফিরে যাও</span></pre>
+      </div>
+    </div>
+
+    <div class="topic">
+      <h3 style="color:#bd93f9;">🔄 Data Pass করা</h3>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-filename">data_pass.dart</span>
+          <span class="code-lang">Dart/Flutter</span>
+        </div>
+        <pre><span class="cm">// Constructor দিয়ে data পাঠানো</span>
+<span class="kw">class</span> <span class="ty">DetailScreen</span> <span class="kw">extends</span> <span class="ty">StatelessWidget</span> <span class="pu">{</span>
+  <span class="kw">final</span> <span class="ty">String</span> <span class="vr">productName</span><span class="pu">;</span>
+  <span class="kw">final</span> <span class="ty">double</span> <span class="vr">price</span><span class="pu">;</span>
+
+  <span class="kw">const</span> <span class="ty">DetailScreen</span><span class="pu">({</span>
+    <span class="kw">super</span><span class="pu">.</span><span class="pr">key</span><span class="pu">,</span>
+    <span class="kw">required</span> <span class="kw">this</span><span class="pu">.</span><span class="vr">productName</span><span class="pu">,</span>
+    <span class="kw">required</span> <span class="kw">this</span><span class="pu">.</span><span class="vr">price</span><span class="pu">,</span>
+  <span class="pu">});</span>
+
+  <span class="dc">@override</span>
+  <span class="ty">Widget</span> <span class="fn">build</span><span class="pu">(</span><span class="ty">BuildContext</span> <span class="vr">context</span><span class="pu">)</span> <span class="pu">{</span>
+    <span class="kw">return</span> <span class="wi">Scaffold</span><span class="pu">(</span>
+      <span class="ar">body</span><span class="pu">:</span> <span class="wi">Center</span><span class="pu">(</span>
+        <span class="ar">child</span><span class="pu">:</span> <span class="wi">Text</span><span class="pu">(</span><span class="st">'</span><span class="op">$</span><span class="vr">productName</span><span class="st"> — ৳</span><span class="op">$</span><span class="vr">price</span><span class="st">'</span><span class="pu">),</span>
+      <span class="pu">),</span>
+    <span class="pu">);</span>
+  <span class="pu">}</span>
+<span class="pu">}</span>
+
+<span class="cm">// অন্য screen থেকে navigate</span>
+<span class="wi">Navigator</span><span class="pu">.</span><span class="fn">push</span><span class="pu">(</span><span class="vr">context</span><span class="pu">,</span>
+  <span class="wi">MaterialPageRoute</span><span class="pu">(</span>
+    <span class="ar">builder</span><span class="pu">:</span> <span class="pu">(</span><span class="vr">_</span><span class="pu">)</span> <span class="op">=&gt;</span> <span class="wi">DetailScreen</span><span class="pu">(</span>
+      <span class="ar">productName</span><span class="pu">:</span> <span class="st">'আম'</span><span class="pu">,</span>
+      <span class="ar">price</span><span class="pu">:</span> <span class="nm">150.0</span><span class="pu">,</span>
+    <span class="pu">),</span>
+  <span class="pu">),</span>
+<span class="pu">);</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SECTION 6: API ===================== -->
+<div class="section" id="s6">
+  <div class="section-header">
+    <div class="section-icon icon-teal">🌐</div>
+    <div class="section-title-block">
+      <h2>HTTP & REST API</h2>
+      <p>Internet থেকে data আনা — Dio & http package</p>
+    </div>
+    <span class="level-tag level-mid">Intermediate</span>
+  </div>
+  <div class="section-body">
+    <div class="topic">
+      <h3 style="color:#6af7c4;">📡 Dio দিয়ে API Call</h3>
+      <p>Dio হলো powerful HTTP client। Interceptor, timeout, error handling সব সহজে করা যায়।</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-filename">api_service.dart</span>
+          <span class="code-lang">Dart/Flutter</span>
+        </div>
+        <pre><span class="cm">// pubspec: dio: ^5.0.0</span>
+<span class="kw">import</span> <span class="st">'package:dio/dio.dart'</span><span class="pu">;</span>
+
+<span class="cm">// Model class — API data কে Dart object বানাও</span>
+<span class="kw">class</span> <span class="ty">Post</span> <span class="pu">{</span>
+  <span class="kw">final</span> <span class="ty">int</span> <span class="pr">id</span><span class="pu">;</span>
+  <span class="kw">final</span> <span class="ty">String</span> <span class="pr">title</span><span class="pu">;</span>
+  <span class="kw">final</span> <span class="ty">String</span> <span class="pr">body</span><span class="pu">;</span>
+
+  <span class="ty">Post</span><span class="pu">({</span><span class="kw">required</span> <span class="kw">this</span><span class="pu">.</span><span class="pr">id</span><span class="pu">,</span> <span class="kw">required</span> <span class="kw">this</span><span class="pu">.</span><span class="pr">title</span><span class="pu">,</span> <span class="kw">required</span> <span class="kw">this</span><span class="pu">.</span><span class="pr">body</span><span class="pu">});</span>
+
+  <span class="cm">// JSON থেকে Post object বানাও</span>
+  <span class="kw">factory</span> <span class="ty">Post</span><span class="pu">.</span><span class="fn">fromJson</span><span class="pu">(</span><span class="ty">Map</span><span class="op">&lt;</span><span class="ty">String</span><span class="pu">,</span> <span class="kw">dynamic</span><span class="op">&gt;</span> <span class="vr">json</span><span class="pu">)</span> <span class="pu">{</span>
+    <span class="kw">return</span> <span class="ty">Post</span><span class="pu">(</span>
+      <span class="ar">id</span><span class="pu">:</span>    <span class="vr">json</span><span class="pu">[</span><span class="st">'id'</span><span class="pu">],</span>
+      <span class="ar">title</span><span class="pu">:</span> <span class="vr">json</span><span class="pu">[</span><span class="st">'title'</span><span class="pu">],</span>
+      <span class="ar">body</span><span class="pu">:</span>  <span class="vr">json</span><span class="pu">[</span><span class="st">'body'</span><span class="pu">],</span>
+    <span class="pu">);</span>
+  <span class="pu">}</span>
+<span class="pu">}</span>
+
+<span class="cm">// API Service</span>
+<span class="kw">class</span> <span class="ty">ApiService</span> <span class="pu">{</span>
+  <span class="kw">final</span> <span class="ty">Dio</span> <span class="vr">_dio</span> <span class="op">=</span> <span class="ty">Dio</span><span class="pu">(</span><span class="ty">BaseOptions</span><span class="pu">(</span>
+    <span class="ar">baseUrl</span><span class="pu">:</span> <span class="st">'https://jsonplaceholder.typicode.com'</span><span class="pu">,</span>
+    <span class="ar">connectTimeout</span><span class="pu">:</span> <span class="ty">Duration</span><span class="pu">(</span><span class="ar">seconds</span><span class="pu">:</span> <span class="nm">10</span><span class="pu">),</span>
+  <span class="pu">));</span>
+
+  <span class="cm">// GET — সব post আনো</span>
+  <span class="ty">Future</span><span class="op">&lt;</span><span class="ty">List</span><span class="op">&lt;</span><span class="ty">Post</span><span class="op">&gt;&gt;</span> <span class="fn">getPosts</span><span class="pu">()</span> <span class="kw">async</span> <span class="pu">{</span>
+    <span class="kw">final</span> <span class="vr">response</span> <span class="op">=</span> <span class="kw">await</span> <span class="vr">_dio</span><span class="pu">.</span><span class="fn">get</span><span class="pu">(</span><span class="st">'/posts'</span><span class="pu">);</span>
+    <span class="kw">return</span> <span class="pu">(</span><span class="vr">response</span><span class="pu">.</span><span class="pr">data</span> <span class="kw">as</span> <span class="ty">List</span><span class="pu">)</span>
+      <span class="pu">.</span><span class="fn">map</span><span class="pu">((</span><span class="vr">e</span><span class="pu">)</span> <span class="op">=&gt;</span> <span class="ty">Post</span><span class="pu">.</span><span class="fn">fromJson</span><span class="pu">(</span><span class="vr">e</span><span class="pu">))</span>
+      <span class="pu">.</span><span class="fn">toList</span><span class="pu">();</span>
+  <span class="pu">}</span>
+
+  <span class="cm">// POST — নতুন data পাঠাও</span>
+  <span class="ty">Future</span><span class="op">&lt;</span><span class="ty">void</span><span class="op">&gt;</span> <span class="fn">createPost</span><span class="pu">(</span><span class="ty">String</span> <span class="vr">title</span><span class="pu">)</span> <span class="kw">async</span> <span class="pu">{</span>
+    <span class="kw">await</span> <span class="vr">_dio</span><span class="pu">.</span><span class="fn">post</span><span class="pu">(</span><span class="st">'/posts'</span><span class="pu">,</span>
+      <span class="ar">data</span><span class="pu">:</span> <span class="pu">{</span><span class="st">'title'</span><span class="pu">:</span> <span class="vr">title</span><span class="pu">,</span> <span class="st">'userId'</span><span class="pu">:</span> <span class="nm">1</span><span class="pu">},</span>
+    <span class="pu">);</span>
+  <span class="pu">}</span>
+<span class="pu">}</span>
+
+<span class="cm">// Widget এ FutureBuilder দিয়ে show করো</span>
+<span class="wi">FutureBuilder</span><span class="op">&lt;</span><span class="ty">List</span><span class="op">&lt;</span><span class="ty">Post</span><span class="op">&gt;&gt;</span><span class="pu">(</span>
+  <span class="ar">future</span><span class="pu">:</span> <span class="ty">ApiService</span><span class="pu">().</span><span class="fn">getPosts</span><span class="pu">(),</span>
+  <span class="ar">builder</span><span class="pu">:</span> <span class="pu">(</span><span class="vr">context</span><span class="pu">,</span> <span class="vr">snapshot</span><span class="pu">)</span> <span class="pu">{</span>
+    <span class="kw">if</span> <span class="pu">(</span><span class="vr">snapshot</span><span class="pu">.</span><span class="pr">connectionState</span> <span class="op">==</span> <span class="ty">ConnectionState</span><span class="pu">.</span><span class="pr">waiting</span><span class="pu">)</span>
+      <span class="kw">return</span> <span class="wi">CircularProgressIndicator</span><span class="pu">();</span>
+    <span class="kw">if</span> <span class="pu">(</span><span class="vr">snapshot</span><span class="pu">.</span><span class="pr">hasError</span><span class="pu">)</span>
+      <span class="kw">return</span> <span class="wi">Text</span><span class="pu">(</span><span class="st">'Error: </span><span class="op">${</span><span class="vr">snapshot</span><span class="pu">.</span><span class="pr">error</span><span class="op">}</span><span class="st">'</span><span class="pu">);</span>
+    <span class="kw">final</span> <span class="vr">posts</span> <span class="op">=</span> <span class="vr">snapshot</span><span class="pu">.</span><span class="pr">data</span><span class="op">!</span><span class="pu">;</span>
+    <span class="kw">return</span> <span class="wi">ListView</span><span class="pu">.</span><span class="fn">builder</span><span class="pu">(</span>
+      <span class="ar">itemCount</span><span class="pu">:</span> <span class="vr">posts</span><span class="pu">.</span><span class="pr">length</span><span class="pu">,</span>
+      <span class="ar">itemBuilder</span><span class="pu">:</span> <span class="pu">(</span><span class="vr">_</span><span class="pu">,</span> <span class="vr">i</span><span class="pu">)</span> <span class="op">=&gt;</span> <span class="wi">ListTile</span><span class="pu">(</span><span class="ar">title</span><span class="pu">:</span> <span class="wi">Text</span><span class="pu">(</span><span class="vr">posts</span><span class="pu">[</span><span class="vr">i</span><span class="pu">].</span><span class="pr">title</span><span class="pu">)),</span>
+    <span class="pu">);</span>
+  <span class="pu">},</span>
+<span class="pu">)</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SECTION 7: FIREBASE ===================== -->
+<div class="section" id="s7">
+  <div class="section-header">
+    <div class="section-icon icon-red">🔥</div>
+    <div class="section-title-block">
+      <h2>Firebase Integration</h2>
+      <p>Auth, Firestore, Storage, Push Notification</p>
+    </div>
+    <span class="level-tag level-mid">Intermediate</span>
+  </div>
+  <div class="section-body">
+
+    <div class="topic">
+      <h3 style="color:#f76a6a;">🔐 Firebase Auth — Login System</h3>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-filename">auth_service.dart</span>
+          <span class="code-lang">Dart/Flutter</span>
+        </div>
+        <pre><span class="kw">import</span> <span class="st">'package:firebase_auth/firebase_auth.dart'</span><span class="pu">;</span>
+
+<span class="kw">class</span> <span class="ty">AuthService</span> <span class="pu">{</span>
+  <span class="kw">final</span> <span class="ty">FirebaseAuth</span> <span class="vr">_auth</span> <span class="op">=</span> <span class="ty">FirebaseAuth</span><span class="pu">.</span><span class="pr">instance</span><span class="pu">;</span>
+
+  <span class="cm">// ✅ Email দিয়ে register</span>
+  <span class="ty">Future</span><span class="op">&lt;</span><span class="ty">User</span><span class="op">?&gt;</span> <span class="fn">register</span><span class="pu">(</span><span class="ty">String</span> <span class="vr">email</span><span class="pu">,</span> <span class="ty">String</span> <span class="vr">password</span><span class="pu">)</span> <span class="kw">async</span> <span class="pu">{</span>
+    <span class="kw">final</span> <span class="vr">credential</span> <span class="op">=</span> <span class="kw">await</span> <span class="vr">_auth</span>
+      <span class="pu">.</span><span class="fn">createUserWithEmailAndPassword</span><span class="pu">(</span>
+        <span class="ar">email</span><span class="pu">:</span> <span class="vr">email</span><span class="pu">,</span>
+        <span class="ar">password</span><span class="pu">:</span> <span class="vr">password</span><span class="pu">,</span>
+      <span class="pu">);</span>
+    <span class="kw">return</span> <span class="vr">credential</span><span class="pu">.</span><span class="pr">user</span><span class="pu">;</span>
+  <span class="pu">}</span>
+
+  <span class="cm">// ✅ Login</span>
+  <span class="ty">Future</span><span class="op">&lt;</span><span class="ty">User</span><span class="op">?&gt;</span> <span class="fn">login</span><span class="pu">(</span><span class="ty">String</span> <span class="vr">email</span><span class="pu">,</span> <span class="ty">String</span> <span class="vr">password</span><span class="pu">)</span> <span class="kw">async</span> <span class="pu">{</span>
+    <span class="kw">final</span> <span class="vr">cred</span> <span class="op">=</span> <span class="kw">await</span> <span class="vr">_auth</span><span class="pu">.</span><span class="fn">signInWithEmailAndPassword</span><span class="pu">(</span>
+      <span class="ar">email</span><span class="pu">:</span> <span class="vr">email</span><span class="pu">,</span> <span class="ar">password</span><span class="pu">:</span> <span class="vr">password</span><span class="pu">,</span>
+    <span class="pu">);</span>
+    <span class="kw">return</span> <span class="vr">cred</span><span class="pu">.</span><span class="pr">user</span><span class="pu">;</span>
+  <span class="pu">}</span>
+
+  <span class="cm">// ✅ Google Login</span>
+  <span class="ty">Future</span><span class="op">&lt;</span><span class="ty">User</span><span class="op">?&gt;</span> <span class="fn">googleSignIn</span><span class="pu">()</span> <span class="kw">async</span> <span class="pu">{</span>
+    <span class="kw">final</span> <span class="vr">googleUser</span> <span class="op">=</span> <span class="kw">await</span> <span class="ty">GoogleSignIn</span><span class="pu">().</span><span class="fn">signIn</span><span class="pu">();</span>
+    <span class="kw">final</span> <span class="vr">auth</span>       <span class="op">=</span> <span class="kw">await</span> <span class="vr">googleUser</span><span class="op">!</span><span class="pu">.</span><span class="fn">authentication</span><span class="pu">;</span>
+    <span class="kw">final</span> <span class="vr">credential</span> <span class="op">=</span> <span class="ty">GoogleAuthProvider</span><span class="pu">.</span><span class="fn">credential</span><span class="pu">(</span>
+      <span class="ar">accessToken</span><span class="pu">:</span> <span class="vr">auth</span><span class="pu">.</span><span class="pr">accessToken</span><span class="pu">,</span>
+      <span class="ar">idToken</span><span class="pu">:</span>     <span class="vr">auth</span><span class="pu">.</span><span class="pr">idToken</span><span class="pu">,</span>
+    <span class="pu">);</span>
+    <span class="kw">final</span> <span class="vr">result</span> <span class="op">=</span> <span class="kw">await</span> <span class="vr">_auth</span><span class="pu">.</span><span class="fn">signInWithCredential</span><span class="pu">(</span><span class="vr">credential</span><span class="pu">);</span>
+    <span class="kw">return</span> <span class="vr">result</span><span class="pu">.</span><span class="pr">user</span><span class="pu">;</span>
+  <span class="pu">}</span>
+
+  <span class="ty">Future</span><span class="op">&lt;</span><span class="ty">void</span><span class="op">&gt;</span> <span class="fn">logout</span><span class="pu">()</span> <span class="op">=&gt;</span> <span class="vr">_auth</span><span class="pu">.</span><span class="fn">signOut</span><span class="pu">();</span>
+
+  <span class="cm">// Current user stream</span>
+  <span class="ty">Stream</span><span class="op">&lt;</span><span class="ty">User</span><span class="op">?&gt;</span> <span class="kw">get</span> <span class="fn">authState</span> <span class="op">=&gt;</span> <span class="vr">_auth</span><span class="pu">.</span><span class="pr">authStateChanges</span><span class="pu">();</span>
+<span class="pu">}</span></pre>
+      </div>
+    </div>
+
+    <div class="topic">
+      <h3 style="color:#ffb86c;">🗄️ Firestore — Real-time Database</h3>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-filename">firestore_service.dart</span>
+          <span class="code-lang">Dart/Flutter</span>
+        </div>
+        <pre><span class="kw">import</span> <span class="st">'package:cloud_firestore/cloud_firestore.dart'</span><span class="pu">;</span>
+
+<span class="kw">class</span> <span class="ty">FirestoreService</span> <span class="pu">{</span>
+  <span class="kw">final</span> <span class="vr">_db</span> <span class="op">=</span> <span class="ty">FirebaseFirestore</span><span class="pu">.</span><span class="pr">instance</span><span class="pu">;</span>
+
+  <span class="cm">// ✅ Data যোগ করা</span>
+  <span class="ty">Future</span><span class="op">&lt;</span><span class="ty">void</span><span class="op">&gt;</span> <span class="fn">addProduct</span><span class="pu">(</span><span class="ty">Map</span><span class="op">&lt;</span><span class="ty">String</span><span class="pu">,</span> <span class="kw">dynamic</span><span class="op">&gt;</span> <span class="vr">data</span><span class="pu">)</span> <span class="kw">async</span> <span class="pu">{</span>
+    <span class="kw">await</span> <span class="vr">_db</span><span class="pu">.</span><span class="fn">collection</span><span class="pu">(</span><span class="st">'products'</span><span class="pu">).</span><span class="fn">add</span><span class="pu">(</span><span class="vr">data</span><span class="pu">);</span>
+  <span class="pu">}</span>
+
+  <span class="cm">// ✅ Real-time stream — data পরিবর্তন হলে auto update</span>
+  <span class="ty">Stream</span><span class="op">&lt;</span><span class="ty">QuerySnapshot</span><span class="op">&gt;</span> <span class="fn">getProducts</span><span class="pu">()</span> <span class="pu">{</span>
+    <span class="kw">return</span> <span class="vr">_db</span>
+      <span class="pu">.</span><span class="fn">collection</span><span class="pu">(</span><span class="st">'products'</span><span class="pu">)</span>
+      <span class="pu">.</span><span class="fn">orderBy</span><span class="pu">(</span><span class="st">'createdAt'</span><span class="pu">,</span> <span class="ar">descending</span><span class="pu">:</span> <span class="nm">true</span><span class="pu">)</span>
+      <span class="pu">.</span><span class="fn">snapshots</span><span class="pu">();</span>
+  <span class="pu">}</span>
+
+  <span class="cm">// ✅ Update</span>
+  <span class="ty">Future</span><span class="op">&lt;</span><span class="ty">void</span><span class="op">&gt;</span> <span class="fn">updateProduct</span><span class="pu">(</span><span class="ty">String</span> <span class="vr">id</span><span class="pu">,</span> <span class="ty">Map</span><span class="op">&lt;</span><span class="ty">String</span><span class="pu">,</span> <span class="kw">dynamic</span><span class="op">&gt;</span> <span class="vr">data</span><span class="pu">)</span> <span class="kw">async</span> <span class="pu">{</span>
+    <span class="kw">await</span> <span class="vr">_db</span><span class="pu">.</span><span class="fn">collection</span><span class="pu">(</span><span class="st">'products'</span><span class="pu">).</span><span class="fn">doc</span><span class="pu">(</span><span class="vr">id</span><span class="pu">).</span><span class="fn">update</span><span class="pu">(</span><span class="vr">data</span><span class="pu">);</span>
+  <span class="pu">}</span>
+<span class="pu">}</span>
+
+<span class="cm">// Widget এ StreamBuilder দিয়ে দেখাও</span>
+<span class="wi">StreamBuilder</span><span class="op">&lt;</span><span class="ty">QuerySnapshot</span><span class="op">&gt;</span><span class="pu">(</span>
+  <span class="ar">stream</span><span class="pu">:</span> <span class="ty">FirestoreService</span><span class="pu">().</span><span class="fn">getProducts</span><span class="pu">(),</span>
+  <span class="ar">builder</span><span class="pu">:</span> <span class="pu">(</span><span class="vr">ctx</span><span class="pu">,</span> <span class="vr">snap</span><span class="pu">)</span> <span class="pu">{</span>
+    <span class="kw">if</span> <span class="pu">(</span><span class="vr">snap</span><span class="pu">.</span><span class="pr">connectionState</span> <span class="op">==</span> <span class="ty">ConnectionState</span><span class="pu">.</span><span class="pr">waiting</span><span class="pu">)</span>
+      <span class="kw">return</span> <span class="wi">CircularProgressIndicator</span><span class="pu">();</span>
+    <span class="kw">final</span> <span class="vr">docs</span> <span class="op">=</span> <span class="vr">snap</span><span class="pu">.</span><span class="pr">data</span><span class="op">!</span><span class="pu">.</span><span class="pr">docs</span><span class="pu">;</span>
+    <span class="kw">return</span> <span class="wi">ListView</span><span class="pu">.</span><span class="fn">builder</span><span class="pu">(</span>
+      <span class="ar">itemCount</span><span class="pu">:</span> <span class="vr">docs</span><span class="pu">.</span><span class="pr">length</span><span class="pu">,</span>
+      <span class="ar">itemBuilder</span><span class="pu">:</span> <span class="pu">(</span><span class="vr">_</span><span class="pu">,</span> <span class="vr">i</span><span class="pu">)</span> <span class="op">=&gt;</span> <span class="wi">ListTile</span><span class="pu">(</span>
+        <span class="ar">title</span><span class="pu">:</span> <span class="wi">Text</span><span class="pu">(</span><span class="vr">docs</span><span class="pu">[</span><span class="vr">i</span><span class="pu">][</span><span class="st">'name'</span><span class="pu">]),</span>
+      <span class="pu">),</span>
+    <span class="pu">);</span>
+  <span class="pu">},</span>
+<span class="pu">)</span></pre>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== SECTION 8: BLOC/RIVERPOD ===================== -->
+<div class="section" id="s8">
+  <div class="section-header">
+    <div class="section-icon icon-purple">🏗️</div>
+    <div class="section-title-block">
+      <h2>Advanced State Management</h2>
+      <p>Riverpod & Bloc — বড় App এর জন্য</p>
+    </div>
+    <span class="level-tag level-advanced">Advanced</span>
+  </div>
+  <div class="section-body">
+
+    <div class="topic">
+      <h3 style="color:#a898ff;">🎯 Riverpod — Modern State Management</h3>
+      <p>Riverpod হলো Provider এর উন্নত version। Compile-time safe, testable এবং scalable।</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-filename">riverpod_example.dart</span>
+          <span class="code-lang">Dart/Flutter</span>
+        </div>
+        <pre><span class="cm">// pubspec: flutter_riverpod: ^2.0.0</span>
+<span class="kw">import</span> <span class="st">'package:flutter_riverpod/flutter_riverpod.dart'</span><span class="pu">;</span>
+
+<span class="cm">// 1. StateNotifierProvider — complex state</span>
+<span class="kw">class</span> <span class="ty">TodoNotifier</span> <span class="kw">extends</span> <span class="ty">StateNotifier</span><span class="op">&lt;</span><span class="ty">List</span><span class="op">&lt;</span><span class="ty">String</span><span class="op">&gt;&gt;</span> <span class="pu">{</span>
+  <span class="ty">TodoNotifier</span><span class="pu">()</span> <span class="pu">:</span> <span class="kw">super</span><span class="pu">([]);</span>
+
+  <span class="ty">void</span> <span class="fn">add</span><span class="pu">(</span><span class="ty">String</span> <span class="vr">todo</span><span class="pu">)</span> <span class="op">=&gt;</span> <span class="pr">state</span> <span class="op">=</span> <span class="pu">[...</span><span class="pr">state</span><span class="pu">,</span> <span class="vr">todo</span><span class="pu">];</span>
+  <span class="ty">void</span> <span class="fn">remove</span><span class="pu">(</span><span class="ty">int</span> <span class="vr">index</span><span class="pu">)</span> <span class="pu">{</span>
+    <span class="pr">state</span> <span class="op">=</span> <span class="pu">[...</span><span class="pr">state</span><span class="pu">]..removeAt(</span><span class="vr">index</span><span class="pu">);</span>
+  <span class="pu">}</span>
+<span class="pu">}</span>
+
+<span class="kw">final</span> <span class="vr">todoProvider</span> <span class="op">=</span>
+  <span class="ty">StateNotifierProvider</span><span class="op">&lt;</span><span class="ty">TodoNotifier</span><span class="pu">,</span> <span class="ty">List</span><span class="op">&lt;</span><span class="ty">String</span><span class="op">&gt;&gt;</span><span class="pu">(</span>
+    <span class="pu">(</span><span class="vr">ref</span><span class="pu">)</span> <span class="op">=&gt;</span> <span class="ty">TodoNotifier</span><span class="pu">(),</span>
+  <span class="pu">);</span>
+
+<span class="cm">// 2. FutureProvider — async data</span>
+<span class="kw">final</span> <span class="vr">postsProvider</span> <span class="op">=</span> <span class="ty">FutureProvider</span><span class="pu">((</span><span class="vr">ref</span><span class="pu">)</span> <span class="kw">async</span> <span class="pu">{</span>
+  <span class="kw">return</span> <span class="kw">await</span> <span class="ty">ApiService</span><span class="pu">().</span><span class="fn">getPosts</span><span class="pu">();</span>
+<span class="pu">});</span>
+
+<span class="cm">// 3. Widget এ use করা — ConsumerWidget</span>
+<span class="kw">class</span> <span class="ty">TodoScreen</span> <span class="kw">extends</span> <span class="ty">ConsumerWidget</span> <span class="pu">{</span>
+  <span class="dc">@override</span>
+  <span class="ty">Widget</span> <span class="fn">build</span><span class="pu">(</span><span class="ty">BuildContext</span> <span class="vr">context</span><span class="pu">,</span> <span class="ty">WidgetRef</span> <span class="vr">ref</span><span class="pu">)</span> <span class="pu">{</span>
+    <span class="kw">final</span> <span class="vr">todos</span> <span class="op">=</span> <span class="vr">ref</span><span class="pu">.</span><span class="fn">watch</span><span class="pu">(</span><span class="vr">todoProvider</span><span class="pu">);</span>  <span class="cm">// data পড়ো</span>
+    <span class="kw">return</span> <span class="wi">Column</span><span class="pu">(</span>
+      <span class="ar">children</span><span class="pu">:</span> <span class="pu">[</span>
+        <span class="wi">ElevatedButton</span><span class="pu">(</span>
+          <span class="ar">onPressed</span><span class="pu">:</span> <span class="pu">()</span> <span class="op">=&gt;</span>
+            <span class="vr">ref</span><span class="pu">.</span><span class="fn">read</span><span class="pu">(</span><span class="vr">todoProvider</span><span class="pu">.</span><span class="pr">notifier</span><span class="pu">).</span><span class="fn">add</span><span class="pu">(</span><span class="st">'নতুন কাজ'</span><span class="pu">),</span>
+          <span class="ar">child</span><span class="pu">:</span> <span class="wi">Text</span><span class="pu">(</span><span class="st">'কাজ যোগ করো'</span><span class="pu">),</span>
+        <span class="pu">),</span>
+        <span class="wi">Expanded</span><span class="pu">(</span>
+          <span class="ar">child</span><span class="pu">:</span> <span class="wi">ListView</span><span class="pu">.</span><span class="fn">builder</span><span class="pu">(</span>
+            <span class="ar">itemCount</span><span class="pu">:</span> <span class="vr">todos</span><span class="pu">.</span><span class="pr">length</span><span class="pu">,</span>
+            <span class="ar">itemBuilder</span><span class="pu">:</span> <span class="pu">(</span><span class="vr">_</span><span class="pu">,</span> <span class="vr">i</span><span class="pu">)</span> <span class="op">=&gt;</span> <span class="wi">ListTile</span><span class="pu">(</span><span class="ar">title</span><span class="pu">:</span> <span class="wi">Text</span><span class="pu">(</span><span class="vr">todos</span><span class="pu">[</span><span class="vr">i</span><span class="pu">])),</span>
+          <span class="pu">),</span>
+        <span class="pu">),</span>
+      <span class="pu">],</span>
+    <span class="pu">);</span>
+  <span class="pu">}</span>
+<span class="pu">}</span></pre>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== SECTION 9: ANIMATION ===================== -->
+<div class="section" id="s9">
+  <div class="section-header">
+    <div class="section-icon icon-green">✨</div>
+    <div class="section-title-block">
+      <h2>Animations</h2>
+      <p>App কে জীবন্ত করে তোলো</p>
+    </div>
+    <span class="level-tag level-mid">Intermediate</span>
+  </div>
+  <div class="section-body">
+    <div class="topic">
+      <h3 style="color:#50fa7b;">🎬 AnimatedContainer & Hero</h3>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-filename">animations.dart</span>
+          <span class="code-lang">Dart/Flutter</span>
+        </div>
+        <pre><span class="cm">// ✅ AnimatedContainer — property পরিবর্তনে auto animate</span>
+<span class="kw">bool</span> <span class="vr">_isExpanded</span> <span class="op">=</span> <span class="nm">false</span><span class="pu">;</span>
+
+<span class="wi">GestureDetector</span><span class="pu">(</span>
+  <span class="ar">onTap</span><span class="pu">:</span> <span class="pu">()</span> <span class="op">=&gt;</span> <span class="fn">setState</span><span class="pu">(()</span> <span class="op">=&gt;</span> <span class="vr">_isExpanded</span> <span class="op">=</span> <span class="op">!</span><span class="vr">_isExpanded</span><span class="pu">),</span>
+  <span class="ar">child</span><span class="pu">:</span> <span class="wi">AnimatedContainer</span><span class="pu">(</span>
+    <span class="ar">duration</span><span class="pu">:</span> <span class="ty">Duration</span><span class="pu">(</span><span class="ar">milliseconds</span><span class="pu">:</span> <span class="nm">400</span><span class="pu">),</span>
+    <span class="ar">curve</span><span class="pu">:</span> <span class="ty">Curves</span><span class="pu">.</span><span class="pr">easeInOut</span><span class="pu">,</span>
+    <span class="ar">width</span><span class="pu">:</span> <span class="vr">_isExpanded</span> <span class="op">?</span> <span class="nm">200</span> <span class="op">:</span> <span class="nm">100</span><span class="pu">,</span>
+    <span class="ar">height</span><span class="pu">:</span> <span class="vr">_isExpanded</span> <span class="op">?</span> <span class="nm">200</span> <span class="op">:</span> <span class="nm">100</span><span class="pu">,</span>
+    <span class="ar">color</span><span class="pu">:</span> <span class="vr">_isExpanded</span> <span class="op">?</span> <span class="ty">Colors</span><span class="pu">.</span><span class="pr">purple</span> <span class="op">:</span> <span class="ty">Colors</span><span class="pu">.</span><span class="pr">blue</span><span class="pu">,</span>
+    <span class="ar">borderRadius</span><span class="pu">:</span> <span class="wi">BorderRadius</span><span class="pu">.</span><span class="fn">circular</span><span class="pu">(</span><span class="vr">_isExpanded</span> <span class="op">?</span> <span class="nm">100</span> <span class="op">:</span> <span class="nm">10</span><span class="pu">),</span>
+  <span class="pu">),</span>
+<span class="pu">)</span>
+
+<span class="cm">// ✅ Hero Animation — screen পরিবর্তনে smooth transition</span>
+<span class="cm">// Screen 1:</span>
+<span class="wi">Hero</span><span class="pu">(</span>
+  <span class="ar">tag</span><span class="pu">:</span> <span class="st">'product-image-42'</span><span class="pu">,</span>  <span class="cm">// unique tag</span>
+  <span class="ar">child</span><span class="pu">:</span> <span class="wi">Image</span><span class="pu">.</span><span class="fn">network</span><span class="pu">(</span><span class="st">'...'</span><span class="pu">),</span>
+<span class="pu">)</span>
+
+<span class="cm">// Screen 2: (same tag = animation হবে)</span>
+<span class="wi">Hero</span><span class="pu">(</span>
+  <span class="ar">tag</span><span class="pu">:</span> <span class="st">'product-image-42'</span><span class="pu">,</span>
+  <span class="ar">child</span><span class="pu">:</span> <span class="wi">Image</span><span class="pu">.</span><span class="fn">network</span><span class="pu">(</span><span class="st">'...'</span><span class="pu">,</span> <span class="ar">width</span><span class="pu">:</span> <span class="nm">300</span><span class="pu">),</span>
+<span class="pu">)</span>
+
+<span class="cm">// ✅ Lottie — Professional Animation</span>
+<span class="cm">// pubspec: lottie: ^3.0.0</span>
+<span class="wi">Lottie</span><span class="pu">.</span><span class="fn">asset</span><span class="pu">(</span><span class="st">'assets/animations/loading.json'</span><span class="pu">)</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SECTION 10: LOCAL DB ===================== -->
+<div class="section" id="s10">
+  <div class="section-header">
+    <div class="section-icon icon-orange">💾</div>
+    <div class="section-title-block">
+      <h2>Local Database</h2>
+      <p>Hive, SharedPreferences, SQLite (sqflite)</p>
+    </div>
+    <span class="level-tag level-mid">Intermediate</span>
+  </div>
+  <div class="section-body">
+    <div class="topic">
+      <h3 style="color:#ffb86c;">📦 Hive — Fast NoSQL Database</h3>
+      <p>Hive phone এ fast local data store। Settings, cache, offline data এর জন্য perfect।</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-filename">hive_example.dart</span>
+          <span class="code-lang">Dart/Flutter</span>
+        </div>
+        <pre><span class="cm">// pubspec: hive_flutter: ^1.1.0</span>
+<span class="kw">import</span> <span class="st">'package:hive_flutter/hive_flutter.dart'</span><span class="pu">;</span>
+
+<span class="cm">// main() এ initialize করো</span>
+<span class="kw">void</span> <span class="fn">main</span><span class="pu">()</span> <span class="kw">async</span> <span class="pu">{</span>
+  <span class="kw">await</span> <span class="ty">Hive</span><span class="pu">.</span><span class="fn">initFlutter</span><span class="pu">();</span>
+  <span class="kw">await</span> <span class="ty">Hive</span><span class="pu">.</span><span class="fn">openBox</span><span class="pu">(</span><span class="st">'settings'</span><span class="pu">);</span>
+  <span class="fn">runApp</span><span class="pu">(</span><span class="wi">MyApp</span><span class="pu">());</span>
+<span class="pu">}</span>
+
+<span class="cm">// Data save ও read</span>
+<span class="kw">final</span> <span class="vr">box</span> <span class="op">=</span> <span class="ty">Hive</span><span class="pu">.</span><span class="fn">box</span><span class="pu">(</span><span class="st">'settings'</span><span class="pu">);</span>
+
+<span class="cm">// Save</span>
+<span class="kw">await</span> <span class="vr">box</span><span class="pu">.</span><span class="fn">put</span><span class="pu">(</span><span class="st">'username'</span><span class="pu">,</span> <span class="st">'আরিফ'</span><span class="pu">);</span>
+<span class="kw">await</span> <span class="vr">box</span><span class="pu">.</span><span class="fn">put</span><span class="pu">(</span><span class="st">'isDarkMode'</span><span class="pu">,</span> <span class="nm">true</span><span class="pu">);</span>
+
+<span class="cm">// Read</span>
+<span class="ty">String</span> <span class="vr">name</span>    <span class="op">=</span> <span class="vr">box</span><span class="pu">.</span><span class="fn">get</span><span class="pu">(</span><span class="st">'username'</span><span class="pu">,</span> <span class="ar">defaultValue</span><span class="pu">:</span> <span class="st">'Guest'</span><span class="pu">);</span>
+<span class="ty">bool</span> <span class="vr">darkMode</span> <span class="op">=</span> <span class="vr">box</span><span class="pu">.</span><span class="fn">get</span><span class="pu">(</span><span class="st">'isDarkMode'</span><span class="pu">,</span> <span class="ar">defaultValue</span><span class="pu">:</span> <span class="nm">false</span><span class="pu">);</span>
+
+<span class="cm">// Delete</span>
+<span class="kw">await</span> <span class="vr">box</span><span class="pu">.</span><span class="fn">delete</span><span class="pu">(</span><span class="st">'username'</span><span class="pu">);</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SECTION 11: TESTING ===================== -->
+<div class="section" id="s11">
+  <div class="section-header">
+    <div class="section-icon icon-teal">🧪</div>
+    <div class="section-title-block">
+      <h2>Testing</h2>
+      <p>Unit Test, Widget Test, Integration Test</p>
+    </div>
+    <span class="level-tag level-advanced">Advanced</span>
+  </div>
+  <div class="section-body">
+    <div class="topic">
+      <h3 style="color:#6af7c4;">✅ Unit Test</h3>
+      <p>একটি function বা class এর logic ঠিক আছে কিনা test করা।</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-filename">calculator_test.dart</span>
+          <span class="code-lang">Dart/Flutter</span>
+        </div>
+        <pre><span class="kw">import</span> <span class="st">'package:test/test.dart'</span><span class="pu">;</span>
+
+<span class="kw">class</span> <span class="ty">Calculator</span> <span class="pu">{</span>
+  <span class="ty">int</span> <span class="fn">add</span><span class="pu">(</span><span class="ty">int</span> <span class="vr">a</span><span class="pu">,</span> <span class="ty">int</span> <span class="vr">b</span><span class="pu">)</span> <span class="op">=&gt;</span> <span class="vr">a</span> <span class="op">+</span> <span class="vr">b</span><span class="pu">;</span>
+  <span class="ty">int</span> <span class="fn">subtract</span><span class="pu">(</span><span class="ty">int</span> <span class="vr">a</span><span class="pu">,</span> <span class="ty">int</span> <span class="vr">b</span><span class="pu">)</span> <span class="op">=&gt;</span> <span class="vr">a</span> <span class="op">-</span> <span class="vr">b</span><span class="pu">;</span>
+<span class="pu">}</span>
+
+<span class="ty">void</span> <span class="fn">main</span><span class="pu">()</span> <span class="pu">{</span>
+  <span class="fn">group</span><span class="pu">(</span><span class="st">'Calculator Tests'</span><span class="pu">,</span> <span class="pu">()</span> <span class="pu">{</span>
+    <span class="kw">late</span> <span class="ty">Calculator</span> <span class="vr">calc</span><span class="pu">;</span>
+
+    <span class="fn">setUp</span><span class="pu">(()</span> <span class="op">=&gt;</span> <span class="vr">calc</span> <span class="op">=</span> <span class="ty">Calculator</span><span class="pu">());</span>
+
+    <span class="fn">test</span><span class="pu">(</span><span class="st">'যোগ ঠিকমতো হচ্ছে কিনা'</span><span class="pu">,</span> <span class="pu">()</span> <span class="pu">{</span>
+      <span class="fn">expect</span><span class="pu">(</span><span class="vr">calc</span><span class="pu">.</span><span class="fn">add</span><span class="pu">(</span><span class="nm">2</span><span class="pu">,</span> <span class="nm">3</span><span class="pu">),</span> <span class="fn">equals</span><span class="pu">(</span><span class="nm">5</span><span class="pu">));</span>
+    <span class="pu">});</span>
+
+    <span class="fn">test</span><span class="pu">(</span><span class="st">'বিয়োগ ঠিকমতো হচ্ছে কিনা'</span><span class="pu">,</span> <span class="pu">()</span> <span class="pu">{</span>
+      <span class="fn">expect</span><span class="pu">(</span><span class="vr">calc</span><span class="pu">.</span><span class="fn">subtract</span><span class="pu">(</span><span class="nm">10</span><span class="pu">,</span> <span class="nm">4</span><span class="pu">),</span> <span class="fn">equals</span><span class="pu">(</span><span class="nm">6</span><span class="pu">));</span>
+    <span class="pu">});</span>
+  <span class="pu">});</span>
+<span class="pu">}</span>
+
+<span class="cm">// Run: flutter test</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SECTION 12: ADVANCED ===================== -->
+<div class="section" id="s12">
+  <div class="section-header">
+    <div class="section-icon icon-red">🚀</div>
+    <div class="section-title-block">
+      <h2>Advanced Topics</h2>
+      <p>Custom Paint, Platform Channel, Performance, Clean Architecture</p>
+    </div>
+    <span class="level-tag level-advanced">Advanced</span>
+  </div>
+  <div class="section-body">
+
+    <div class="topic">
+      <h3 style="color:#f76a6a;">🎨 Custom Paint</h3>
+      <p>নিজের মতো করে যেকোনো shape, chart, design আঁকা।</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-filename">custom_paint.dart</span>
+          <span class="code-lang">Dart/Flutter</span>
+        </div>
+        <pre><span class="kw">class</span> <span class="ty">CirclePainter</span> <span class="kw">extends</span> <span class="ty">CustomPainter</span> <span class="pu">{</span>
+  <span class="kw">final</span> <span class="ty">double</span> <span class="vr">progress</span><span class="pu">;</span>
+  <span class="ty">CirclePainter</span><span class="pu">(</span><span class="kw">this</span><span class="pu">.</span><span class="vr">progress</span><span class="pu">);</span>
+
+  <span class="dc">@override</span>
+  <span class="ty">void</span> <span class="fn">paint</span><span class="pu">(</span><span class="ty">Canvas</span> <span class="vr">canvas</span><span class="pu">,</span> <span class="ty">Size</span> <span class="vr">size</span><span class="pu">)</span> <span class="pu">{</span>
+    <span class="kw">final</span> <span class="vr">center</span> <span class="op">=</span> <span class="ty">Offset</span><span class="pu">(</span><span class="vr">size</span><span class="pu">.</span><span class="pr">width</span> <span class="op">/</span> <span class="nm">2</span><span class="pu">,</span> <span class="vr">size</span><span class="pu">.</span><span class="pr">height</span> <span class="op">/</span> <span class="nm">2</span><span class="pu">);</span>
+
+    <span class="cm">// Background circle</span>
+    <span class="vr">canvas</span><span class="pu">.</span><span class="fn">drawCircle</span><span class="pu">(</span><span class="vr">center</span><span class="pu">,</span> <span class="nm">80</span><span class="pu">,</span>
+      <span class="ty">Paint</span><span class="pu">()..</span><span class="pr">color</span> <span class="op">=</span> <span class="ty">Colors</span><span class="pu">.</span><span class="pr">grey</span><span class="pu">.</span><span class="fn">withOpacity</span><span class="pu">(</span><span class="nm">0.3</span><span class="pu">)</span>
+              <span class="pu">..</span><span class="pr">style</span> <span class="op">=</span> <span class="ty">PaintingStyle</span><span class="pu">.</span><span class="pr">stroke</span>
+              <span class="pu">..</span><span class="pr">strokeWidth</span> <span class="op">=</span> <span class="nm">10</span><span class="pu">,</span>
+    <span class="pu">);</span>
+
+    <span class="cm">// Progress arc</span>
+    <span class="vr">canvas</span><span class="pu">.</span><span class="fn">drawArc</span><span class="pu">(</span>
+      <span class="ty">Rect</span><span class="pu">.</span><span class="fn">fromCircle</span><span class="pu">(</span><span class="ar">center</span><span class="pu">:</span> <span class="vr">center</span><span class="pu">,</span> <span class="ar">radius</span><span class="pu">:</span> <span class="nm">80</span><span class="pu">),</span>
+      <span class="op">-</span><span class="nm">1.5708</span><span class="pu">,</span>                              <span class="cm">// start: top</span>
+      <span class="nm">2</span> <span class="op">*</span> <span class="nm">3.14159</span> <span class="op">*</span> <span class="vr">progress</span><span class="pu">,</span>              <span class="cm">// sweep angle</span>
+      <span class="nm">false</span><span class="pu">,</span>
+      <span class="ty">Paint</span><span class="pu">()..</span><span class="pr">color</span> <span class="op">=</span> <span class="ty">Colors</span><span class="pu">.</span><span class="pr">blue</span>
+              <span class="pu">..</span><span class="pr">style</span> <span class="op">=</span> <span class="ty">PaintingStyle</span><span class="pu">.</span><span class="pr">stroke</span>
+              <span class="pu">..</span><span class="pr">strokeWidth</span> <span class="op">=</span> <span class="nm">10</span>
+              <span class="pu">..</span><span class="pr">strokeCap</span> <span class="op">=</span> <span class="ty">StrokeCap</span><span class="pu">.</span><span class="pr">round</span><span class="pu">,</span>
+    <span class="pu">);</span>
+  <span class="pu">}</span>
+
+  <span class="dc">@override</span>
+  <span class="ty">bool</span> <span class="fn">shouldRepaint</span><span class="pu">(</span><span class="ty">covariant</span> <span class="ty">CirclePainter</span> <span class="vr">old</span><span class="pu">)</span>
+    <span class="op">=&gt;</span> <span class="vr">old</span><span class="pu">.</span><span class="vr">progress</span> <span class="op">!=</span> <span class="vr">progress</span><span class="pu">;</span>
+<span class="pu">}</span>
+
+<span class="cm">// ব্যবহার</span>
+<span class="wi">CustomPaint</span><span class="pu">(</span>
+  <span class="ar">painter</span><span class="pu">:</span> <span class="ty">CirclePainter</span><span class="pu">(</span><span class="nm">0.7</span><span class="pu">),</span>  <span class="cm">// 70% progress</span>
+  <span class="ar">child</span><span class="pu">:</span> <span class="wi">SizedBox</span><span class="pu">(</span><span class="ar">width</span><span class="pu">:</span> <span class="nm">200</span><span class="pu">,</span> <span class="ar">height</span><span class="pu">:</span> <span class="nm">200</span><span class="pu">),</span>
+<span class="pu">)</span></pre>
+      </div>
+    </div>
+
+    <div class="topic">
+      <h3 style="color:#bd93f9;">🏛️ Clean Architecture</h3>
+      <p>বড় project organize করার সবচেয়ে ভালো পদ্ধতি।</p>
+      <div class="grid2">
+        <div class="card">
+          <h4 style="color:#6af7c4;">Folder Structure</h4>
+          <ul>
+            <li>lib/features/auth/</li>
+            <li>lib/features/home/</li>
+            <li>lib/core/utils/</li>
+            <li>lib/core/widgets/</li>
+            <li>lib/shared/models/</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4 style="color:#ffb86c;">Layer Pattern</h4>
+          <ul>
+            <li>Presentation (UI/Widget)</li>
+            <li>Domain (Business Logic)</li>
+            <li>Data (API/Database)</li>
+            <li>Repository Pattern</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="topic">
+      <h3 style="color:#8be9fd;">⚡ Performance Tips</h3>
+      <div class="info-box warn"><strong>⚠️ সাধারণ ভুল:</strong> setState() দিয়ে পুরো tree rebuild করা। শুধু যেটুকু দরকার সেটুকু rebuild করো।</div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-filename">performance.dart</span>
+          <span class="code-lang">Dart/Flutter</span>
+        </div>
+        <pre><span class="cm">// ❌ খারাপ — image বারবার decode হয়</span>
+<span class="wi">Image</span><span class="pu">.</span><span class="fn">network</span><span class="pu">(</span><span class="st">'https://...'</span><span class="pu">)</span>
+
+<span class="cm">// ✅ ভালো — cached_network_image use করো</span>
+<span class="cm">// pubspec: cached_network_image: ^3.0.0</span>
+<span class="wi">CachedNetworkImage</span><span class="pu">(</span>
+  <span class="ar">imageUrl</span><span class="pu">:</span> <span class="st">'https://...'</span><span class="pu">,</span>
+  <span class="ar">placeholder</span><span class="pu">:</span> <span class="pu">(</span><span class="vr">ctx</span><span class="pu">,</span> <span class="vr">url</span><span class="pu">)</span> <span class="op">=&gt;</span> <span class="wi">CircularProgressIndicator</span><span class="pu">(),</span>
+  <span class="ar">errorWidget</span><span class="pu">:</span> <span class="pu">(</span><span class="vr">ctx</span><span class="pu">,</span> <span class="vr">url</span><span class="pu">,</span> <span class="vr">err</span><span class="pu">)</span> <span class="op">=&gt;</span> <span class="wi">Icon</span><span class="pu">(</span><span class="ty">Icons</span><span class="pu">.</span><span class="pr">error</span><span class="pu">),</span>
+<span class="pu">)</span>
+
+<span class="cm">// ✅ const Widget — rebuild হবে না</span>
+<span class="kw">const</span> <span class="wi">SizedBox</span><span class="pu">(</span><span class="ar">height</span><span class="pu">:</span> <span class="nm">16</span><span class="pu">)</span>
+<span class="kw">const</span> <span class="wi">Divider</span><span class="pu">()</span>
+
+<span class="cm">// ✅ RepaintBoundary — animation isolated করো</span>
+<span class="wi">RepaintBoundary</span><span class="pu">(</span>
+  <span class="ar">child</span><span class="pu">:</span> <span class="wi">AnimatedWidget</span><span class="pu">(),</span>  <span class="cm">// এটা আলাদাভাবে repaint হবে</span>
+<span class="pu">)</span>
+
+<span class="cm">// ✅ ListView.builder ব্যবহার করো (ListView নয়)</span>
+<span class="cm">// ListView.builder শুধু visible items render করে</span></pre>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== SECTION 13: PUBLISH ===================== -->
+<div class="section" id="s13">
+  <div class="section-header">
+    <div class="section-icon icon-green">📦</div>
+    <div class="section-title-block">
+      <h2>App Publish করা</h2>
+      <p>Google Play Store ও App Store এ App দেওয়া</p>
+    </div>
+    <span class="level-tag level-advanced">Advanced</span>
+  </div>
+  <div class="section-body">
+    <div class="topic">
+      <h3 style="color:#50fa7b;">🤖 Android — Play Store</h3>
+      <ol class="steps">
+        <li><strong>App Signing করো</strong> — keytool দিয়ে keystore বানাও</li>
+        <li><strong>build.gradle configure করো</strong> — signing config যোগ করো</li>
+        <li><strong>App Bundle build করো</strong> — <code>flutter build appbundle</code></li>
+        <li><strong>Play Console এ upload করো</strong> — play.google.com/console</li>
+        <li><strong>Store listing সম্পন্ন করো</strong> — icon, screenshot, description</li>
+        <li><strong>Review submit করো</strong> — সাধারণত ১-৩ দিন লাগে</li>
+      </ol>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+          <span class="code-filename">terminal</span>
+          <span class="code-lang">Bash</span>
+        </div>
+        <pre><span class="cm"># Release APK build</span>
+<span class="fn">flutter</span> <span class="vr">build</span> <span class="vr">apk</span> <span class="op">--</span><span class="vr">release</span>
+
+<span class="cm"># App Bundle (Play Store এর জন্য preferred)</span>
+<span class="fn">flutter</span> <span class="vr">build</span> <span class="vr">appbundle</span> <span class="op">--</span><span class="vr">release</span>
+
+<span class="cm"># Split APK (ছোট size)</span>
+<span class="fn">flutter</span> <span class="vr">build</span> <span class="vr">apk</span> <span class="op">--</span><span class="vr">split</span><span class="op">-</span><span class="vr">per</span><span class="op">-</span><span class="vr">abi</span>
+
+<span class="cm"># Version বাড়ানো (pubspec.yaml)</span>
+<span class="cm"># version: 1.0.1+2  (1.0.1 = version name, 2 = version code)</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ROADMAP ===================== -->
+<div class="section" id="roadmap">
+  <div class="section-header">
+    <div class="section-icon icon-purple">🗺️</div>
+    <div class="section-title-block">
+      <h2>Learning Roadmap</h2>
+      <p>ধাপে ধাপে এগিয়ে যাও — কোনো ধাপ skip করো না</p>
+    </div>
+  </div>
+  <div class="section-body">
+    <div class="roadmap">
+      <div class="rm-item rm-b">
+        <strong style="color:#6af7c4;">মাস ১-২ — Beginner</strong>
+        <p>Dart basics, Variables, Functions, OOP, Flutter install, StatelessWidget, StatefulWidget, Row/Column, ListView, Basic Navigation</p>
+      </div>
+      <div class="rm-item rm-b">
+        <strong style="color:#6af7c4;">মাস ৩ — Basic Projects</strong>
+        <p>Counter App, Todo App, Weather App (API), Simple Login UI, SharedPreferences</p>
+      </div>
+      <div class="rm-item rm-m">
+        <strong style="color:#f7c66a;">মাস ৪-৫ — Intermediate</strong>
+        <p>Provider/Riverpod, Firebase Auth & Firestore, GoRouter, Dio HTTP, Hive Database, Form Validation</p>
+      </div>
+      <div class="rm-item rm-m">
+        <strong style="color:#f7c66a;">মাস ৬ — Mid Projects</strong>
+        <p>E-commerce App, Chat App (Firebase), Blog App, News App with API, Push Notification</p>
+      </div>
+      <div class="rm-item rm-a">
+        <strong style="color:#f76a6a;">মাস ৭-৯ — Advanced</strong>
+        <p>Bloc Pattern, Clean Architecture, Custom Paint, Animation, Platform Channel, Testing, Performance Optimization</p>
+      </div>
+      <div class="rm-item rm-a">
+        <strong style="color:#f76a6a;">মাস ১০+ — Expert</strong>
+        <p>App Publish, CI/CD, Flavor (Dev/Prod), Accessibility, Localization (বাংলা), Open Source Contribution, Freelancing/Job</p>
+      </div>
+    </div>
+
+    <div style="margin-top:28px;">
+      <div class="info-box tip">
+        <strong>💡 পরামর্শ:</strong> প্রতিদিন কমপক্ষে ১টি ছোট project বানাও। শুধু পড়লে হবে না — code করতে হবে!
+      </div>
+      <div class="info-box note" style="margin-top:10px;">
+        <strong>📚 Resources:</strong> flutter.dev (official docs), pub.dev (packages), YouTube: Reso Coder, The Net Ninja, Flutterly
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<footer>
+  <p>🐦 Flutter Complete Guide — Beginner to Advanced</p>
+  <p style="margin-top:6px; font-size:0.78rem; color:#4a5568;">সকল উদাহরণ Flutter 3.x এবং Dart 3.x এর উপর ভিত্তি করে তৈরি</p>
+</footer>
+
+</body>
+</html>
